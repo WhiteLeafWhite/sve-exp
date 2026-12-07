@@ -23,6 +23,10 @@ SVE NEXT 0.4.4，提交 664335902db628e5ca017f9895ae81755c047667。主补充包�
 
 [雷维翁同表对照 1–10](confirmation/desktop-hard-calibration/0001-0010/index.md) · [11–20](confirmation/desktop-hard-calibration/0011-0020/index.md)
 
+另打一局直接操作对桌面 Hard，守护教胜。A 席直接提交 9 项决策，其余由公平估分补足。T9 用希萝复活贝尔迪俪亚打 2 解弓手，再付 1 PP 进化扫掉剩 1 血的高文，实测清场。单局不计入批量胜率。
+
+[直接对 Hard 录像](confirmation/direct-hard/replays/g0001.json)
+
 ## 训练进度
 
 [对雷维翁批次](levin/index.md) · [内战批次](mirror/index.md)

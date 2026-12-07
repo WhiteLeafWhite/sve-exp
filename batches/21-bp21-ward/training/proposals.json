@@ -17,8 +17,9 @@
     },
     {
       "label": "L3",
-      "reason": "小幅提高压低对方生命的分数。检验是否能在对手墓场达到五张雷维翁及十张皇室随从之前抢到主动，同时复核因少换一只而被反杀的局面。",
-      "settings": {"weights": {"pressure": 0.38}, "opening": false}
+      "reason": "维持 1GX79A 与原换牌，降低抢血加分，仅启用结束阶段补横守护。第1局 T15 前174次输入后单点复测，降权使 5/6 改打 4/5 阿尔贝尔；第2局 T10 前98次输入后仍打脸。配对检查低血留致死攻击者、守护遭一次去除后的损血与错失斩杀。",
+      "policy": "ward-tactical.mjs",
+      "settings": {"weights": {"pressure": 0.08}, "opening": false, "tactics": {"oneDrop": false, "guard": true, "albert": false}}
     }
   ],
   "mirror": [
