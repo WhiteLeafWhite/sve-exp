@@ -1,0 +1,23 @@
+# BP21 守护教双线训练
+
+SVE NEXT 0.4.4，提交 664335902db628e5ca017f9895ae81755c047667。主补充包截至 BP21，日版 Standard 使用 10_26_JPN。
+
+## 牌表确认
+
+[守护教 1GX79A](decks/ward.json) 对 [雷维翁 1Q4Z00](decks/token.json)。公平席只用本方可见信息。困难席读取隐藏信息。
+
+| 验证 | 守护教胜负 | 先攻 | 后攻 |
+|---|---:|---:|---:|
+| 旧困难 hard-next，完整强度 | 27–3 | 13/15 | 14/15 |
+| 新版桌面困难 hard-next-macro-in，完整强度 | 12–18 | 6/15 | 6/15 |
+| 双席直接输入加公平搜索补足 | 2–0 | 1/1 | 1/1 |
+
+旧困难与新版困难的种子不同。两局双席样本主要验证可见信息与操作流程。新版桌面困难的结果不足以确认原表优势。
+
+[桌面 Hard 1–10](confirmation/desktop-hard/0001-0010/index.md) · [11–20](confirmation/desktop-hard/0011-0020/index.md) · [21–30](confirmation/desktop-hard/0021-0030/index.md) · [双席先攻录像](confirmation/direct-agents/replays/g0001.json) · [双席后攻录像](confirmation/direct-agents/replays/g0002.json)
+
+## 训练口径
+
+雷维翁与内战各十轮。每轮先打 100 局双席，再用该轮冻结的 A 策略对新版桌面 Hard 验证 100 局。每十局封存锁定配置、分席日志、原生录像、复盘切入点与复练计划。A 可修订牌表及估分。内战双方随 A 的当局构筑保持同表。B 使用自己的可见信息规则，未覆盖的动作交给公平搜索。所有直接输入、规则、估分、公平搜索、困难以及强制结算分别记录。
+
+[初始估分脚本](training/ward-evaluator.mjs) · [首轮候选参数](training/proposals.json) · [训练运行器](training/train.mjs)
