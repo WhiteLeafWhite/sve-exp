@@ -31,6 +31,8 @@ SVE NEXT 0.4.4，提交 664335902db628e5ca017f9895ae81755c047667。主补充包�
 
 [对雷维翁批次](levin/index.md) · [内战批次](mirror/index.md)
 
+守护教的陪练与复评入口附可导入牌表、估分模块和命令行复评。 [守护教 skill](../../skills/sve-bp21-ward-vs-levin/SKILL.md)
+
 ## 训练口径
 
 雷维翁与内战各十轮。每轮先打 100 局双席对练，再以当轮胜出的冻结 A 策略打 100 局桌面中等人机验收（`medium-next-macro`，强度 1）。每线共 1000 局对练和 1000 局正式验收。双方只使用本席可见信息。
@@ -39,7 +41,7 @@ SVE NEXT 0.4.4，提交 664335902db628e5ca017f9895ae81755c047667。主补充包�
 
 每十局封存锁定配置、分席日志、原生录像、复盘切入点与复练计划。A 可修订牌表及估分。内战双方随 A 的当局构筑保持同表。双席对练的 B 使用自己的可见信息规则，未覆盖的动作交给公平搜索。验收阶段的对手使用原生预设。每局记录先后攻、种子及行动来源。两条线分别固定后续 Medium 验收种子，先后攻各半。
 
-[初始估分脚本](training/ward-evaluator.mjs) · [首轮候选参数](training/proposals.json) · [训练运行器](training/train.mjs) · [验收切换配置](training/validation-plan.json)
+[初始估分脚本](training/ward-evaluator.mjs) · [当前候选参数](training/proposals.json) · [训练运行器](training/train.mjs) · [验收配置](training/validation-plan.json)
 
 ## 后续实席训练
 

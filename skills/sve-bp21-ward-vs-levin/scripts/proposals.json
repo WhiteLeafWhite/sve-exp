@@ -1,0 +1,96 @@
+{
+  "levin": [
+    {
+      "label": "L3",
+      "reason": "以已完成 76/100 中等验收的 L3 作同种子对照。固定 1GX79A、换牌、搜索与 B 席。",
+      "policy": "ward-tactical.mjs",
+      "settings": {
+        "weights": {
+          "pressure": 0.08
+        },
+        "opening": false,
+        "tactics": {
+          "oneDrop": false,
+          "guard": true,
+          "albert": false
+        }
+      }
+    },
+    {
+      "label": "L2",
+      "reason": "只提高场上已有三守护时手中保有展开牌的价值。观察对手用尤里乌斯或弓箭手解场后能否重新铺开，记录因此延迟抢血的局数。",
+      "settings": {
+        "weights": {
+          "reserve": 0.55
+        },
+        "opening": false
+      }
+    },
+    {
+      "label": "L0",
+      "reason": "固定 1GX79A 主牌和进化牌，保留默认估分与模拟换牌。对手固定 1Q4Z00，记录先后攻和每对比分。",
+      "settings": {
+        "weights": {},
+        "opening": false
+      }
+    },
+    {
+      "label": "L5-clear-engine",
+      "reason": "在 L3 上只测结束主阶段前的一击清场。双方 0 PP，敌方仅剩已横置的特定雷维翁随从，守护能一击击杀并存活才改走攻击。第 802、806、819 局局部重放已验证结算。记录触发和配对胜负。",
+      "policy": "ward-clear-engine.mjs",
+      "settings": {
+        "weights": {
+          "pressure": 0.08
+        },
+        "opening": false,
+        "tactics": {
+          "oneDrop": false,
+          "guard": true,
+          "albert": false
+        },
+        "clearEngine": true
+      }
+    }
+  ],
+  "mirror": [
+    {
+      "label": "M0",
+      "reason": "双方使用同一份 1GX79A，A 席保持默认估分与模拟换牌，B 席保持预设，作为内战基线。",
+      "settings": {
+        "weights": {},
+        "opening": false
+      }
+    },
+    {
+      "label": "M1",
+      "reason": "只提高 BP06-090 与守护同场的潜在直伤价值。比较多留维尔伯特一回合的收益，排查为保留潜在伤害而放过可兑现伤害的局面。",
+      "settings": {
+        "weights": {
+          "deathBurn": 0.8
+        },
+        "opening": false
+      }
+    },
+    {
+      "label": "M2",
+      "reason": "小幅提高三守护时 BP15-096 的破坏能力与 BP21-T10 纹章价值。检查是否能先拆掉对方的三守护条件、保住己方场攻。",
+      "settings": {
+        "weights": {
+          "destroyEngine": 0.85,
+          "liveCrest": 0.6
+        },
+        "opening": false
+      }
+    },
+    {
+      "label": "M5-low-guard",
+      "reason": "以 M0 作同种子对照。生命 14 或更低时，仅在减少公开场攻风险的情况下追加横置守护。第 149、153 局局部重放阻断原攻击路线；第 133 局虽触发，实际承伤不变。记录触发和配对胜负。",
+      "policy": "ward-mirror-low-guard.mjs",
+      "settings": {
+        "weights": {},
+        "opening": false,
+        "lowGuard": true
+      }
+    }
+  ]
+}
