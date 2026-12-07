@@ -3,13 +3,14 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const workspace = resolve(here,'../../../..');
 const repo = join(workspace,'.tools/sve-exp-publish');
 const archive = join(repo,'batches/21-bp21-ward');
 const [command, project, workersText='6'] = process.argv.slice(2);
-assert(['prepare','next','loop','status'].includes(command), 'Use prepare, next, loop, or status');
+assert(['prepare','next','loop','wave-loop','status'].includes(command), 'Use prepare, next, loop, wave-loop, or status');
 assert(['levin','mirror'].includes(project), 'Choose levin or mirror');
 const workers = Number(workersText);
 assert(Number.isInteger(workers) && workers > 0);
@@ -140,10 +141,14 @@ function configured(cycle,segment) {
 }
 
 async function run(cycle,segment) {
+  await spawnChecked(process.execPath,[join(here,'run.mjs'),'batch',configured(cycle,segment),String(workers)]);
+  await archiveSegment(cycle,segment);
+}
+
+async function archiveSegment(cycle,segment) {
   const loc = location(cycle,segment);
   const source = join(here,'output',loc.path);
   const dest = join(archive,loc.path);
-  await spawnChecked(process.execPath,[join(here,'run.mjs'),'batch',configured(cycle,segment),String(workers)]);
   await spawnChecked('python',['-X','utf8','-B',join(here,'archive.py'),source,dest]);
   const lock = frozen(cycle,segment);
   const hashes = [lock.policyHash,lock.policyBHash].filter(Boolean);
@@ -152,6 +157,38 @@ async function run(cycle,segment) {
     mkdirSync(join(dest,'policies'),{recursive:true});
     cpSync(join(source,policy),join(dest,policy));
   }
+}
+
+const sealed=(cycle,segment)=>existsSync(join(archive,location(cycle,segment).path,'manifest.json'));
+
+async function runWave(cycle,segments) {
+  const pending=segments.filter(segment=>!sealed(cycle,segment));
+  if (!pending.length) return;
+  const configs=pending.map(segment=>configured(cycle,segment));
+  const child=spawn(process.execPath,[join(here,'run.mjs'),'wave',String(workers),...configs],
+    {cwd:here,stdio:['ignore','pipe','inherit'],windowsHide:true});
+  const lines=createInterface({input:child.stdout});
+  const ready=new Set();
+  let archival=Promise.resolve(), archivalError;
+  lines.on('line',line=>{
+    const marker=/^BATCH READY (\d+)$/.exec(line);
+    if (!marker) { console.log(line); return; }
+    const i=Number(marker[1]);
+    if (pending[i]===undefined || ready.has(i)) {
+      archivalError=Error('Unexpected archive marker '+line);
+      return;
+    }
+    ready.add(i);
+    archival=archival.then(()=>archiveSegment(cycle,pending[i])).catch(error=>{archivalError??=error;});
+  });
+  const exit=await new Promise((accept,reject)=>{
+    child.once('error',reject);
+    child.once('close',accept);
+  });
+  await archival;
+  if (archivalError) throw archivalError;
+  assert.equal(exit,0,'Wave driver failed');
+  assert.equal(ready.size,pending.length,'Some batches did not reach archival');
 }
 
 function status() {
@@ -176,6 +213,25 @@ function status() {
 }
 
 if (command==='status') status();
+else if (command==='wave-loop') {
+  outer: for (let cycle=1;cycle<=10;cycle++) {
+    for (let segment=0;segment<20;) {
+      if (existsSync(join(here,project+'.pause'))) break outer;
+      const stage=location(cycle,segment).stage;
+      let end=segment+2;
+      if (stage!=='agents') {
+        end=segment+1;
+        while (end<20 && location(cycle,end).stage===stage) end++;
+      }
+      const wave=Array.from({length:end-segment},(_,i)=>segment+i);
+      if (stage==='hard') {
+        for (const n of wave) if (!sealed(cycle,n)) await run(cycle,n);
+      } else await runWave(cycle,wave);
+      segment=end;
+    }
+  }
+  status();
+}
 else {
   outer: for (let cycle=1;cycle<=10;cycle++) {
     for (let segment=0;segment<20;segment++) {

@@ -5,12 +5,13 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import rt from './runtime.cjs';
+import { publishSeatResult, requestSeatChoice } from './live-seat.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../../..');
 const preset = 'medium-next-macro';
 const hardPreset = 'hard-next-macro-in';
-const opponentPreset = lock => lock.opponentPreset ?? (lock.stage === 'hard' ? hardPreset : preset);
+const opponentPreset = lock => lock.stage === 'live' ? null : lock.opponentPreset ?? (lock.stage === 'hard' ? hardPreset : preset);
 const revision = '664335902db628e5ca017f9895ae81755c047667';
 const restrictionId = '10_26_JPN';
 const restrictions = read(join(root, '.tools/sve-next/packages/gui/restrictions', restrictionId + '.json'));
@@ -66,6 +67,11 @@ function lockBatch(configPath) {
     assert.equal(options.effort,1);
     assert(!options.policyB, 'Medium validation uses the stock opponent');
   }
+  if (options.stage === 'live') {
+    assert(options.policy, 'Live practice requires a frozen A policy');
+    assert(!options.policyB && !options.opponentPreset, 'The live B seat only accepts direct choices');
+    assert(['levin','mirror'].includes(options.project));
+  }
   const folder = resolve(here, options.output);
   const decks = [options.deckA, options.deckB].map(path => deck(resolve(here,path)));
   const snapshot = path => path ? readFileSync(resolve(here,path)) : null;
@@ -88,13 +94,13 @@ function lockBatch(configPath) {
 }
 
 function fresh(lock, game) {
-  const pair = Math.ceil((game - (lock.seedOffset ?? 0)) / 2);
+  const pair = lock.stage === 'live' ? game : Math.ceil((game - (lock.seedOffset ?? 0)) / 2);
   const seed = `${lock.seedBank}:${pair}`;
   const first = (game - 1) % 2;
   return {
     format:'sve-replay', version:1,
     options:{seed, decks:lock.decks.map(d => d.list), deckNames:lock.decks.map(d => d.name),
-      controllers:['medium', lock.stage === 'hard' ? 'hard' : 'medium'],
+      controllers:['medium', lock.stage === 'live' ? 'human' : lock.stage === 'hard' ? 'hard' : 'medium'],
       deckRestrictions:true, format:'standard', restrictionList:restrictionId,
       showEveryMainPhase:true, askEveryQuickWindow:true, manualActions:false,
       turnOrder:first === 0 ? 'player1' : 'player2'},
@@ -103,10 +109,13 @@ function fresh(lock, game) {
   };
 }
 
-function reopen(replay) {
+function reopen(replay, beforeAction = null) {
   const { options, inputs } = replay;
   const game = engine.newGame({seed:options.seed, players:options.decks, config:rt.configOf(options)});
-  for (const {input, by} of inputs) game.act(input, by);
+  for (const [index,{input,by}] of inputs.entries()) {
+    beforeAction?.(game.decision,input,by,index);
+    game.act(input,by);
+  }
   return game;
 }
 
@@ -144,7 +153,13 @@ function persist(lock, replay, game, decisions) {
   const view = game.view(0);
   replay.info = { result, turn:view.turn };
   const path = fileFor(lock.folder,'replays',ordinal);
-  assert.deepEqual(reopen(replay).result, result, 'Replay result mismatch');
+  const verifyB=lock.stage==='live' ? (decision,input,by,index)=>{
+    if (by!==1) return;
+    const forced=rt.forcedAnswer(decision);
+    assert.equal(decisions[index].source,forced?'forced':'agent-direct');
+    if (forced) assert.deepEqual(input,forced);
+  } : null;
+  assert.deepEqual(reopen(replay,verifyB).result, result, 'Replay result mismatch');
   save(path,replay);
   save(fileFor(lock.folder,'games',ordinal),{
     game:ordinal,first,winner:result.winner,turn:view.turn,
@@ -163,12 +178,23 @@ async function play(lock, ordinal, resume = null, until = () => false) {
   const [seedA, seedB] = replay.training.botSeeds;
   const strength = lock.effort ?? 1;
   const a = await seatA(lock,seedA);
-  const b = rt.createPresetBot(engine,opponentPreset(lock),seedB,strength);
+  const b = lock.stage === 'live' ? null : rt.createPresetBot(engine,opponentPreset(lock),seedB,strength);
   const rulesB = lock.policyBHash && (await import(pathToFileURL(join(lock.folder,'policies',lock.policyBHash+'.mjs')))).chooseAgentAction;
   while (game.decision && !until(game)) {
     assert(replay.inputs.length < 5000, 'Game did not finish after 5000 actions');
     const forced = rt.forcedAnswer(game.decision);
     const by = game.decision.player;
+    if (lock.stage === 'live' && by === 1 && !forced) {
+      persist(lock,replay,game,decisions);
+      const {answer,reason} = await requestSeatChoice({
+        project:lock.project, ordinal, ticket:replay.inputs.length,
+        view:game.view(1), choices:pickList(game,1),
+        recent:decisions.slice(-8).map(row=>row.summaries[1]).filter(Boolean),
+        validate:input=>rt.validateAnswer(game.decision,input),
+      });
+      apply(game,replay,decisions,answer,'agent-direct',reason);
+      continue;
+    }
     const bot = by === 0 ? a : b;
     const bChoice = !forced && by === 1 && rulesB ? rulesB(game.view(1),{choices:pickList(game,1)}) : null;
     const source = forced ? 'forced' : bChoice ? 'agent-rule' : by === 0 && lock.policyHash ? 'ward-evaluator' :
@@ -179,34 +205,67 @@ async function play(lock, ordinal, resume = null, until = () => false) {
     apply(game,replay,decisions,answer,source,reason);
   }
   if (game.result) {
-    const unsupported = [a,b].map(bot => bot.stats?.simulationFailures ?? 0);
+    const unsupported = [a,b].map(bot => bot?.stats?.simulationFailures ?? 0);
     assert.deepEqual(unsupported,[0,0]);
   }
   persist(lock,replay,game,decisions);
+  if (game.result && lock.stage === 'live') {
+    publishSeatResult(lock.project,ordinal,game.result.winner,game.view(1).turn);
+  }
   return game.result;
 }
 
+async function runJobs(locks, workers) {
+  assert(Number.isInteger(workers) && workers>0, 'Worker count must be positive');
+  const pending=locks.map(lock=>Array.from({length:lock.last-lock.first+1},(_,i)=>i+lock.first)
+    .filter(n=>!existsSync(fileFor(lock.folder,'games',n))));
+  const counts=pending.map(x=>x.length);
+  const jobs=pending.flatMap((games,batch)=>games.map(ordinal=>({batch,ordinal})));
+  for (const [batch,count] of counts.entries()) if (count===0) console.log('BATCH READY '+batch);
+  const count=Math.min(jobs.length,workers);
+  await Promise.all(Array.from({length:count},()=>new Promise((accept,reject)=>{
+    const worker=new Worker(new URL(import.meta.url),{workerData:locks});
+    let finished=false;
+    const next=()=>{
+      const job=jobs.shift();
+      if (job) worker.postMessage(job);
+      else {
+        finished=true;
+        worker.terminate().then(accept,reject);
+      }
+    };
+    worker.on('message',({batch,ordinal})=>{
+      const lock=locks[batch];
+      console.log(`READY ${lock.project} ${lock.stage} ${ordinal}`);
+      if (--counts[batch]===0) console.log('BATCH READY '+batch);
+      next();
+    });
+    worker.on('error',reject);
+    worker.on('exit',code=>{if (!finished) reject(Error(`Worker stopped with ${code}`));});
+    next();
+  })));
+}
+
 if (!isMainThread) {
-  parentPort.on('message', async n => {
-    const path = fileFor(workerData.folder,'live',n);
-    await play(workerData,n,existsSync(path) ? read(path) : null);
-    parentPort.postMessage(n);
+  parentPort.on('message', async job => {
+    const {batch,ordinal}=job;
+    const lock=workerData[batch];
+    const path=fileFor(lock.folder,'live',ordinal);
+    await play(lock,ordinal,existsSync(path) ? read(path) : null);
+    parentPort.postMessage(job);
   });
 } else {
   const [command, configPath, ...args] = process.argv.slice(2);
-  const lock = lockBatch(resolve(configPath));
-  if (command === 'batch') {
-    const queue = Array.from({length:lock.last-lock.first+1},(_,i)=>i+lock.first)
-      .filter(n=>!existsSync(fileFor(lock.folder,'games',n)));
-    const count = Math.min(queue.length,Number(args[0] ?? 8));
-    await Promise.all(Array.from({length:count},()=>new Promise((accept,reject)=>{
-      const worker = new Worker(new URL(import.meta.url),{workerData:lock});
-      const next = () => queue.length ? worker.postMessage(queue.shift()) : worker.terminate().then(accept);
-      worker.on('message',n=>{console.log(`READY ${lock.project} ${lock.stage} ${n}`); next();});
-      worker.on('error',reject);
-      worker.on('exit',n=>{if (n !== 0 && queue.length) reject(Error(`Worker stopped with ${n}`));});
-      next();
-    })));
+  const lock = command==='wave' ? null : lockBatch(resolve(configPath));
+  if (lock?.stage === 'live') assert.equal(command,'live-batch', 'Live games run through the seat mailbox');
+  if (command === 'live-batch') assert.equal(lock.stage,'live');
+  if (command==='wave') {
+    assert(args.length>0);
+    const locks=args.map(path=>lockBatch(resolve(path)));
+    assert(locks.every(item=>['medium','agents'].includes(item.stage)), 'Waves are for locked automatic batches only');
+    await runJobs(locks,Number(configPath));
+  } else if (command === 'batch' || command === 'live-batch') {
+    await runJobs([lock],Number(args[0] ?? 8));
   } else {
     const ordinal = Number(args[0]), seat = Number(args[1]);
     assert(ordinal >= lock.first && ordinal <= lock.last);
