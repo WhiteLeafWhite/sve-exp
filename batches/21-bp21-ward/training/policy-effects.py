@@ -12,6 +12,21 @@ import sys
 archive = runpy.run_path(str(Path(__file__).with_name("ten-round-report.py")))
 Game = namedtuple("Game", "key winner number log")
 Version = namedtuple("Version", "label policy settings context")
+RULES = {
+    "L3": ("guard",),
+    "L4": ("guard", "清雷灭卿"),
+    "L5": ("guard", "clearEngine"),
+    "M4": ("先补守护", "随后进化希萝"),
+    "M5": ("mirrorLowGuard",),
+}
+INTERVENTIONS = {
+    ("L0", "L3"): "guard", ("L3", "L4"): "清雷灭卿", ("L3", "L5"): "clearEngine",
+    ("M0", "M4"): "先补守护", ("M0", "M5"): "mirrorLowGuard",
+}
+
+
+def code(version):
+    return version.label.split("-", 1)[0]
 
 
 def load_project(project, paths, blobs):
@@ -59,13 +74,18 @@ def marked_actions(text):
         if not match or not turn:
             continue
         n, action = match.groups()
-        reason = action.rsplit(" · ", 1)[-1]
-        if action.startswith(("宣告攻击", "攻击")) and reason == "clearAlbert":
-            hits.append(("清雷灭卿", turn, n))
-        elif action.startswith("出牌") and re.fullmatch(r"先补 \S+，希萝群伤升到 \d+ 可多清随从", reason):
+        verb, sep, details = action.partition(" · ")
+        if not sep:
+            continue
+        reason = details.rsplit(" · ", 1)[-1]
+        if verb in ("选牌或目标", "selectCards") and reason in ("guard", "mirrorLowGuard"):
+            hits.append((reason, turn, n))
+        elif verb in ("宣告攻击", "攻击", "attack") and reason in ("clearAlbert", "clearEngine"):
+            hits.append(("清雷灭卿" if reason == "clearAlbert" else reason, turn, n))
+        elif verb == "出牌" and re.fullmatch(r"先补 \S+，希萝群伤升到 \d+ 可多清随从", reason):
             pending = reason.split("升到 ")[1].split()[0]
             hits.append(("先补守护", turn, n))
-        elif (action.startswith(("进化", "超进化")) and pending and
+        elif (verb in ("进化", "超进化") and pending and
               reason == f"补守护后按原支付进化希萝，群伤为 {pending}"):
             hits.append(("随后进化希萝", turn, n))
             pending = None
@@ -119,19 +139,22 @@ def compare(a, b, left, right, hits):
     if flips:
         detail += "，局号 " + "、".join(flips)
     # 对指定单项修改单列实际介入过的样本，避免将未触发的对局算为规则收益。
-    if (a.label, b.label) in {("L3", "L4-clear-albert"), ("M0", "M4-shiro-sequence")}:
-        changed = Counter((left[k].winner, right[k].winner) for k in common if right[k].log in hits)
-        detail += f"。其中规则介入 {sum(changed.values())} 对，负转胜 {changed[1,0]}，胜转负 {changed[0,1]}"
+    rule = INTERVENTIONS.get((code(a), code(b)))
+    if rule:
+        # L4、L5 同时继承 L3 的 guard，不能把普通横置守护计为新攻击规则介入。
+        changed = Counter((left[k].winner, right[k].winner) for k in common
+                          if any(name == rule for name, _, _ in hits.get(right[k].log, ())))
+        detail += f"。其中 {rule} 介入 {sum(changed.values())} 对，负转胜 {changed[1,0]}，胜转负 {changed[0,1]}"
     return detail + "。"
 
 
 def pooled(project, groups, hits):
     print("\n### 跨轮同版配对汇总")
-    pairs = [("L0", "L3"), ("L2", "L3"), ("L3", "L4-clear-albert")] if project == "levin" else [
-        ("M0", "M1"), ("M0", "M2"), ("M0", "M3"), ("M0", "M4-shiro-sequence")]
+    pairs = [("L0", "L3"), ("L2", "L3"), ("L3", "L4"), ("L3", "L5")] if project == "levin" else [
+        ("M0", "M1"), ("M0", "M2"), ("M0", "M3"), ("M0", "M4"), ("M0", "M5")]
     pools = defaultdict(lambda: ({}, {}, []))
     for i in range(1, 11):
-        parts = {v.label: (v, rows) for (cycle, kind, _), (v, rows) in groups.items()
+        parts = {code(v): (v, rows) for (cycle, kind, _), (v, rows) in groups.items()
                  if cycle == i and kind == "候选"}
         for base, test in pairs:
             if base not in parts or test not in parts:
@@ -184,24 +207,36 @@ def medium(groups, hits):
         print("- " + compare(a, b, unique[a], unique[b], hits))
 
 
-def triggers(project, groups, hits):
+def triggers(groups, hits):
     print("\n### A 席日志中明确标记的规则动作")
-    rules = ["清雷灭卿"] if project == "levin" else ["先补守护", "随后进化希萝"]
-    label = "L4-clear-albert" if project == "levin" else "M4-shiro-sequence"
+    print("按阶段和冻结版本分别计数。触发局按局号去重，同局可执行多次动作。"
+          "无标记只说明日志没有记录这些规则，不能据此判断估分是否改变了选择。")
+    print("| 阶段 | 版本 | 标记 | 触发局 / 总局 | 动作数 | 涉及回合 | 触发配对键 / 总键 |")
+    print("|---|---|---|---:|---:|---:|---:|")
+    details = []
     for kind in ("候选", "留出", "中等"):
-        games = [g for (_, stage, _), (v, rows) in groups.items() if stage == kind
-                 for g in rows.values() if v.label == label or g.log in hits]
-        if not games:
-            print(f"- {kind}阶段暂无 {label} 样本。")
-            continue
-        for rule in rules:
-            events = [(g, turn, n) for g in games for name, turn, n in hits.get(g.log, ()) if name == rule]
-            matched = {g.number: g for g, _, _ in events}
-            turns = {(g.number, turn) for g, turn, _ in events}
-            where = "、".join(f"g{g.number:04} {turn} #{n}" for g, turn, n in events)
-            print(f"- {kind} · {rule}，{len(matched)}/{len(games)} 局，{len(turns)} 个回合，"
-                  f"{len(events)} 次动作，涉及 {len({g.key for g in matched.values()})} 个不同配对键。"
-                  + (f"位置 {where}。" if where else ""))
+        samples = defaultdict(list)
+        for (_, stage, _), (v, rows) in groups.items():
+            if stage == kind:
+                samples[v].extend(rows.values())
+        for version, games in sorted(samples.items(), key=lambda item: item[0].label):
+            label = f"{version.label}（{version.policy[:8]}）"
+            events = [(g, rule, turn, n) for g in games for rule, turn, n in hits.get(g.log, ())]
+            rules = list(dict.fromkeys([*RULES.get(code(version), ()), *(entry[1] for entry in events)]))
+            total_keys = len({g.key for g in games})
+            for rule in [None, *rules]:
+                subset = [(g, turn, n) for g, tag, turn, n in events if rule is None or rule == tag]
+                matched = {g.number: g for g, _, _ in subset}
+                turns = {(g.number, turn) for g, turn, _ in subset}
+                keys = {g.key for g in matched.values()}
+                print(f"| {kind} | {label} | {rule or '全部标记'} | {len(matched)}/{len(games)} | "
+                      f"{len(subset)} | {len(turns)} | {len(keys)}/{total_keys} |")
+                if rule and subset:
+                    where = "、".join(f"g{g.number:04} {turn} #{n}" for g, turn, n in subset)
+                    details.append(f"- {kind} · {label} · {rule}，{where}。")
+    if details:
+        print("\n触发位置按局号、回合和输入编号列出。")
+        print("\n".join(details))
 
 
 def report(head, paths, blobs, project):
@@ -223,7 +258,7 @@ def report(head, paths, blobs, project):
             print("- " + compare(a, b, left, right, hits))
     pooled(project, groups, hits)
     medium(groups, hits)
-    triggers(project, groups, hits)
+    triggers(groups, hits)
     archive["history"](project, paths, blobs)
     return int(bool(missing))
 
