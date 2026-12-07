@@ -19,15 +19,19 @@ const read = path => JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''))
 const validation = read(join(here,'validation-plan.json'));
 assert.equal(validation.preset,'medium-next-macro');
 assert.equal(validation.effort,1);
-const hardThrough = validation.hardThrough[project];
-assert(Number.isInteger(hardThrough) && hardThrough>=0 && hardThrough%10===0);
+assert.equal(validation.games,10);
+const firstValidationStart = validation.firstCycleValidationStart[project];
+assert(Number.isInteger(firstValidationStart) && firstValidationStart>=101 &&
+  firstValidationStart<=191 && (firstValidationStart-1)%10===0);
+const segmentsForCycle = cycle => [...Array.from({length:10},(_,i)=>i),
+  cycle===1 ? (firstValidationStart-1)/10 : 10];
 const initialDeck = '../decks/ward.json';
 const opponent = '../decks/token.json';
 const agentB = project === 'levin' ? 'levin-b.mjs' : 'mirror-b.mjs';
 const location = (cycle,segment) => {
   const first = (cycle-1)*200+segment*10+1;
   const last = first+9;
-  const stage = segment < 10 ? 'agents' : first <= hardThrough ? 'hard' : 'medium';
+  const stage = segment < 10 ? 'agents' : 'medium';
   const path = [project,'cycle-'+String(cycle).padStart(2,'0'),stage,pad(first)+'-'+pad(last)].join('/');
   return {first,last,stage,path};
 };
@@ -132,7 +136,9 @@ function configured(cycle,segment) {
     const isValidation = loc.stage!=='agents';
     if (isValidation) policyB=null;
     seedOffset=offset+(isValidation?100:80);
-    seedBank=isValidation?`bp21-${project}-${loc.stage}-fixed-v1`:`bp21-${project}-train-holdout-c${cycle}`;
+    seedBank=isValidation
+      ? cycle===1 && project==='levin' ? 'bp21-levin-medium-cycle01-v1' : `bp21-${project}-medium-fixed-v1`
+      : `bp21-${project}-train-holdout-c${cycle}`;
   }
   save(configPath,{project,cycle,stage:loc.stage,first:loc.first,last:loc.last,
     output:'output/'+loc.path,variant,settings,reason,policy,policyB,deckA,deckB,seedBank,seedOffset,
@@ -159,7 +165,11 @@ async function archiveSegment(cycle,segment) {
   }
 }
 
-const sealed=(cycle,segment)=>existsSync(join(archive,location(cycle,segment).path,'manifest.json'));
+function sealed(cycle,segment) {
+  const path=join(archive,location(cycle,segment).path);
+  const manifest=join(path,'manifest.json');
+  return existsSync(manifest) && existsSync(join(path,'policies',read(manifest).policyHash+'.mjs'));
+}
 
 async function runWave(cycle,segments) {
   const pending=segments.filter(segment=>!sealed(cycle,segment));
@@ -195,7 +205,7 @@ function status() {
   const rows = [];
   for (let cycle=1;cycle<=10;cycle++) {
     const summaries = new Map();
-    for (let segment=0;segment<20;segment++) {
+    for (const segment of segmentsForCycle(cycle)) {
       const loc = location(cycle,segment);
       const manifest = join(archive,loc.path,'manifest.json');
       if (!existsSync(manifest)) continue;
@@ -215,28 +225,19 @@ function status() {
 if (command==='status') status();
 else if (command==='wave-loop') {
   outer: for (let cycle=1;cycle<=10;cycle++) {
-    for (let segment=0;segment<20;) {
+    const segments=segmentsForCycle(cycle);
+    for (let offset=0;offset<segments.length;offset+=2) {
       if (existsSync(join(here,project+'.pause'))) break outer;
-      const stage=location(cycle,segment).stage;
-      let end=segment+2;
-      if (stage!=='agents') {
-        end=segment+1;
-        while (end<20 && location(cycle,end).stage===stage) end++;
-      }
-      const wave=Array.from({length:end-segment},(_,i)=>segment+i);
-      if (stage==='hard') {
-        for (const n of wave) if (!sealed(cycle,n)) await run(cycle,n);
-      } else await runWave(cycle,wave);
-      segment=end;
+      await runWave(cycle,segments.slice(offset,offset+2));
     }
   }
   status();
 }
 else {
   outer: for (let cycle=1;cycle<=10;cycle++) {
-    for (let segment=0;segment<20;segment++) {
+    for (const segment of segmentsForCycle(cycle)) {
       const loc = location(cycle,segment);
-      if (existsSync(join(archive,loc.path,'manifest.json'))) continue;
+      if (sealed(cycle,segment)) continue;
       if (existsSync(join(here,project+'.pause'))) break outer;
       if (command==='prepare') {
         console.log(configured(cycle,segment));

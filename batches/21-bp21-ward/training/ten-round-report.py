@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parents[4] / ".tools" / "sve-exp-publish"
 ROOT = "batches/21-bp21-ward"
 PROJECTS = {"levin": "守护教对雷维翁皇", "mirror": "守护教内战"}
 PRESETS = {"hard": "hard-next-macro-in", "medium": "medium-next-macro"}
-LABELS = {"agents": "双席", "holdout": "留出", "hard": "困难", "medium": "中等"}
+LABELS = {"agents": "双席", "holdout": "其中留出", "medium": "正式中等"}
 
 
 def git(*args, payload=None):
@@ -42,14 +42,31 @@ def snapshot():
     return head, paths, blobs
 
 
+def window(project, cycle):
+    return 130 if project == "mirror" and cycle == 1 else 100
+
+
+def batch(project, cycle, stage, offset):
+    start = (cycle - 1) * 200 + offset + 1
+    folder = f"{project}/cycle-{cycle:02}/{stage}/{start:04}-{start+9:04}"
+    return folder, (cycle, stage, offset, start)
+
+
 def expected(project):
     for cycle in range(1, 11):
-        for offset in range(0, 200, 10):
-            start = (cycle - 1) * 200 + offset + 1
-            hard_end = 200 if project == "levin" else 130
-            stage = "agents" if offset < 100 else "hard" if start <= hard_end else "medium"
-            folder = f"{project}/cycle-{cycle:02}/{stage}/{start:04}-{start+9:04}"
-            yield folder, (cycle, stage, offset, start)
+        for offset in range(0, 100, 10):
+            yield batch(project, cycle, "agents", offset)
+        yield batch(project, cycle, "medium", window(project, cycle))
+
+
+def historical(project):
+    # 雷维翁首轮的困难和补跑的中等可以同号，完整阶段路径才是批次标识。
+    for offset in range(100, 200 if project == "levin" else 130, 10):
+        yield batch(project, 1, "hard", offset)
+    for cycle in range(1, 11):
+        for offset in range(100, 200, 10):
+            if offset != window(project, cycle):
+                yield batch(project, cycle, "medium", offset)
 
 
 def require(ok, message):
@@ -114,10 +131,32 @@ def ranges(starts):
     return "、".join(parts)
 
 
+def history(project, paths, blobs):
+    """只检查确实存在的历史批次。历史成绩不进入正式对局、配对或完整性统计。"""
+    extra = dict(historical(project))
+    actual = {s.rsplit("/", 1)[0] for s in blobs if s.startswith(project + "/")}
+    unexpected = actual - dict(expected(project)).keys() - extra.keys()
+    require(not unexpected, f"重复或计划外批次 {sorted(unexpected)}")
+    rows = defaultdict(list)
+    for folder, meta in extra.items():
+        if folder in actual:
+            games, _ = validate(folder, meta, paths, blobs)
+            rows[meta[0], meta[1]].extend(games)
+    print("\n### 历史加测（不计入正式成绩）")
+    for stage, label in (("hard", "困难"), ("medium", "中等")):
+        total = []
+        for (cycle, kind), games in sorted(rows.items()):
+            if kind == stage:
+                total.extend(games)
+                spans = ranges([g["game"] for g in games if g["game"] % 10 == 1])
+                print(f"- 第 {cycle} 轮{label}，局号 {spans}，{len(games)} 局，{score(games)}。")
+        print(f"- 历史{label}共 {len(total)} 局，{score(total)}。")
+
+
 def report(project, paths, blobs):
     plan = dict(expected(project))
     actual = {s.rsplit("/", 1)[0] for s in blobs if s.startswith(project + "/")}
-    errors = [f"重复或计划外批次 {p}" for p in sorted(actual - plan.keys())]
+    errors = []
     by_round = defaultdict(lambda: defaultdict(list))
     versions = defaultdict(set)
     missing = []
@@ -138,7 +177,7 @@ def report(project, paths, blobs):
                 by_round[cycle]["holdout"].extend(games)
 
     print(f"\n## {PROJECTS[project]}")
-    print("| 轮次 | 冻结版本 | 双席 | 其中留出 | 困难 | 中等 |")
+    print("| 轮次 | 冻结版本 | 正式验收局号 | 双席 | 其中留出 | 正式中等 |")
     print("|---:|---|---|---|---|---|")
     totals = defaultdict(list)
     complete = 0
@@ -146,22 +185,26 @@ def report(project, paths, blobs):
         row = by_round[i]
         if len(versions[i]) > 1:
             errors.append(f"第 {i} 轮留出与验收的冻结设置、牌表或策略不一致")
-        size = sum(len(row[s]) for s in ("agents", "hard", "medium"))
-        complete += size == 200 and len(versions[i]) == 1
+        complete += len(row["agents"]) == 100 and len(row["medium"]) == 10 and len(versions[i]) == 1
         variant = "、".join(sorted({v[0] for v in versions[i]})) or "—"
-        print(f"| {i} | {variant} | " + " | ".join(score(row[s]) for s in LABELS) + " |")
+        first = (i - 1) * 200 + window(project, i) + 1
+        print(f"| {i} | {variant} | {first}–{first+9} | " + " | ".join(score(row[s]) for s in LABELS) + " |")
         for stage in LABELS:
             totals[stage].extend(row[stage])
-    print("| 合计 | — | " + " | ".join(score(totals[s]) for s in LABELS) + " |")
-    total = sum(len(totals[s]) for s in ("agents", "hard", "medium"))
-    print(f"\n完整轮次 {complete}/10，已核对 {total//10}/200 批，共 {total}/2000 局。")
+    print("| 合计 | — | — | " + " | ".join(score(totals[s]) for s in LABELS) + " |")
+    total = len(totals["agents"]) + len(totals["medium"])
+    print(f"\n完整轮次 {complete}/10，已核对正式批次 {total//10}/110 批，共 {total}/1100 局。")
     for stage, label in LABELS.items():
         games = totals[stage]
         unique = len({(g["seed"], g["first"]) for g in games})
         print(f"- {label} {len(games)} 局，{len({g['seed'] for g in games})} 个洗牌种子，"
               f"{unique} 个不同的种子与先后攻组合，重复使用 {len(games)-unique} 局。")
     if missing:
-        print(f"未归档 {len(missing)} 批，局号 {ranges(missing)}。")
+        print(f"正式未归档 {len(missing)} 批，局号 {ranges(missing)}。")
+    try:
+        history(project, paths, blobs)
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        errors.append(f"历史归档校验失败。{exc}")
     for error in errors:
         print("异常 " + error)
     return 2 if errors else int(complete != 10)
@@ -172,8 +215,8 @@ def main():
     print(f"# BP21 守护教自动训练 · HEAD {head[:12]}")
     print("各格依次为 A 总计 / 先攻 / 后攻，均按胜-负-和排列。破折号表示该阶段无记录。")
     print("每轮双席前 80 局供四个候选配对比较，末 20 局为胜出版本留出，已计入双席。")
-    print("困难采用桌面 hard-next-macro-in，中等采用 medium-next-macro。首轮对雷维翁为困难 100 局，"
-          "内战为困难 30 局和中等 70 局。后续各轮只验收中等。")
+    print("每轮正式计双席 100 局和中等 10 局。保存编号每轮跨度 200，取本轮第 101–110 局中等，"
+          "内战首轮取第 131–140 局。旧困难和其余中等均单列为历史加测。")
     print("验收跨轮复用固定种子，累计运行次数不代表独立样本数。排除基准测试与实席训练。")
     status = max(report(project, paths, blobs) for project in PROJECTS)
     print("\n" + ["两线各十轮均已完整归档。", "两线尚未全部归档。", "存在异常，需核对归档。"][status])
