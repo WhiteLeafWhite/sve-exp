@@ -10,6 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../../..');
 const preset = 'medium-next-macro';
 const hardPreset = 'hard-next-macro-in';
+const opponentPreset = lock => lock.opponentPreset ?? (lock.stage === 'hard' ? hardPreset : preset);
 const revision = '664335902db628e5ca017f9895ae81755c047667';
 const restrictionId = '10_26_JPN';
 const restrictions = read(join(root, '.tools/sve-next/packages/gui/restrictions', restrictionId + '.json'));
@@ -60,6 +61,11 @@ function deck(path) {
 
 function lockBatch(configPath) {
   const options = read(configPath);
+  if (options.stage === 'medium') {
+    assert.equal(options.opponentPreset,preset);
+    assert.equal(options.effort,1);
+    assert(!options.policyB, 'Medium validation uses the stock opponent');
+  }
   const folder = resolve(here, options.output);
   const decks = [options.deckA, options.deckB].map(path => deck(resolve(here,path)));
   const snapshot = path => path ? readFileSync(resolve(here,path)) : null;
@@ -109,6 +115,14 @@ function pickList(game, seat) {
   return rt.enumerateAnswers(game.view(seat).decision, 150).answers;
 }
 
+async function seatA(lock,seed) {
+  if (!lock.policyHash) return rt.createPresetBot(engine,preset,seed,lock.effort??1);
+  const {createWardPilot} = await import(pathToFileURL(join(lock.folder,'policies',lock.policyHash+'.mjs')));
+  const {presetName='MEDIUM_NEXT_MACRO',...parameters} = lock.settings??{};
+  assert(['MEDIUM_NEXT_MACRO','MEDIUM_V2_MACRO','MEDIUM_V2_MACRO_IN'].includes(presetName));
+  return createWardPilot({engine,rt,seat:0,seed,preset:rt[presetName],...parameters});
+}
+
 function apply(game, replay, decisions, input, source, reason) {
   const by = game.decision.player;
   assert.equal(rt.validateAnswer(game.decision,input), null);
@@ -137,7 +151,7 @@ function persist(lock, replay, game, decisions) {
     hp:view.players.map(side=>side.leaderDefense),decisions,policyHash:lock.policyHash,
     policyBHash:lock.policyBHash,
     deckHashes:lock.decks.map(d=>d.hash),seed:replay.options.seed,botSeeds:replay.training.botSeeds,
-    opponentPreset:lock.stage === 'hard' ? hardPreset : preset,
+    opponentPreset:opponentPreset(lock),
     replay:'replays/'+basename(path),
   });
 }
@@ -148,9 +162,8 @@ async function play(lock, ordinal, resume = null, until = () => false) {
   const game = reopen(replay);
   const [seedA, seedB] = replay.training.botSeeds;
   const strength = lock.effort ?? 1;
-  const a = lock.policyHash ? (await import(pathToFileURL(join(lock.folder,'policies',lock.policyHash+'.mjs'))))
-    .createWardPilot({engine,rt,seat:0,seed:seedA,...lock.settings}) : rt.createPresetBot(engine,preset,seedA,strength);
-  const b = rt.createPresetBot(engine,lock.stage === 'hard' ? hardPreset : preset,seedB,strength);
+  const a = await seatA(lock,seedA);
+  const b = rt.createPresetBot(engine,opponentPreset(lock),seedB,strength);
   const rulesB = lock.policyBHash && (await import(pathToFileURL(join(lock.folder,'policies',lock.policyBHash+'.mjs')))).chooseAgentAction;
   while (game.decision && !until(game)) {
     assert(replay.inputs.length < 5000, 'Game did not finish after 5000 actions');
@@ -159,8 +172,11 @@ async function play(lock, ordinal, resume = null, until = () => false) {
     const bot = by === 0 ? a : b;
     const bChoice = !forced && by === 1 && rulesB ? rulesB(game.view(1),{choices:pickList(game,1)}) : null;
     const source = forced ? 'forced' : bChoice ? 'agent-rule' : by === 0 && lock.policyHash ? 'ward-evaluator' :
-      by === 1 && lock.stage === 'hard' ? 'hard-bot' : 'fair-fallback';
-    apply(game,replay,decisions,forced ?? bChoice?.answer ?? bot.decide(game),source,bChoice?.reason);
+      by === 1 && lock.stage === 'hard' ? 'hard-bot' :
+      by === 1 && lock.stage === 'medium' ? 'medium-bot' : 'fair-fallback';
+    const answer = forced ?? bChoice?.answer ?? bot.decide(game);
+    const reason = bChoice?.reason ?? (source==='ward-evaluator' ? a.lastRule : null);
+    apply(game,replay,decisions,answer,source,reason);
   }
   if (game.result) {
     const unsupported = [a,b].map(bot => bot.stats?.simulationFailures ?? 0);
@@ -209,8 +225,7 @@ if (!isMainThread) {
         const result = {ticket:state.decisions.length,view,choices};
         if (command === 'suggest') {
           assert(seat===0 && lock.policyHash && view.decision);
-          const {createWardPilot} = await import(pathToFileURL(join(lock.folder,'policies',lock.policyHash+'.mjs')));
-          const player = createWardPilot({engine,rt,seat,seed:state.replay.training.botSeeds[seat],...lock.settings});
+          const player = await seatA(lock,state.replay.training.botSeeds[seat]);
           const answer = player.decide(game);
           result.suggestion = {answer,index:choices.findIndex(choice=>JSON.stringify(choice)===JSON.stringify(answer)),score:player.explain(view)};
         }

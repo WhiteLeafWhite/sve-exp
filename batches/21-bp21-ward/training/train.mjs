@@ -15,13 +15,18 @@ const workers = Number(workersText);
 assert(Number.isInteger(workers) && workers > 0);
 const pad = n => String(n).padStart(4,'0');
 const read = path => JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''));
+const validation = read(join(here,'validation-plan.json'));
+assert.equal(validation.preset,'medium-next-macro');
+assert.equal(validation.effort,1);
+const hardThrough = validation.hardThrough[project];
+assert(Number.isInteger(hardThrough) && hardThrough>=0 && hardThrough%10===0);
 const initialDeck = '../decks/ward.json';
 const opponent = '../decks/token.json';
 const agentB = project === 'levin' ? 'levin-b.mjs' : 'mirror-b.mjs';
 const location = (cycle,segment) => {
   const first = (cycle-1)*200+segment*10+1;
   const last = first+9;
-  const stage = segment < 10 ? 'agents' : 'hard';
+  const stage = segment < 10 ? 'agents' : first <= hardThrough ? 'hard' : 'medium';
   const path = [project,'cycle-'+String(cycle).padStart(2,'0'),stage,pad(first)+'-'+pad(last)].join('/');
   return {first,last,stage,path};
 };
@@ -123,12 +128,14 @@ function configured(cycle,segment) {
     }
   } else {
     ({variant,settings,policy,policyB,reason,deckA,deckB}=selection(cycle));
-    if (loc.stage === 'hard') policyB=null;
-    seedOffset=offset+(loc.stage==='hard'?100:80);
-    seedBank=loc.stage==='hard'?`bp21-${project}-hard-fixed-v1`:`bp21-${project}-train-holdout-c${cycle}`;
+    const isValidation = loc.stage!=='agents';
+    if (isValidation) policyB=null;
+    seedOffset=offset+(isValidation?100:80);
+    seedBank=isValidation?`bp21-${project}-${loc.stage}-fixed-v1`:`bp21-${project}-train-holdout-c${cycle}`;
   }
   save(configPath,{project,cycle,stage:loc.stage,first:loc.first,last:loc.last,
-    output:'output/'+loc.path,variant,settings,reason,policy,policyB,deckA,deckB,seedBank,seedOffset,effort:1});
+    output:'output/'+loc.path,variant,settings,reason,policy,policyB,deckA,deckB,seedBank,seedOffset,
+    ...(loc.stage==='medium'?{opponentPreset:validation.preset}:{}),effort:validation.effort});
   return configPath;
 }
 
@@ -150,21 +157,20 @@ async function run(cycle,segment) {
 function status() {
   const rows = [];
   for (let cycle=1;cycle<=10;cycle++) {
-    for (const stage of ['agents','hard']) {
-      const offset = stage==='hard'?10:0;
-      const summary = {cycle,stage,games:0,wins:0,batches:[]};
-      for (let segment=offset;segment<offset+10;segment++) {
-        const loc = location(cycle,segment);
-        const manifest = join(archive,loc.path,'manifest.json');
-        if (existsSync(manifest)) {
-          const result = read(manifest);
-          summary.games+=10;
-          summary.wins+=result.stats[0].wins;
-          summary.batches.push(loc.path);
-        }
-      }
-      if (summary.games) rows.push(summary);
+    const summaries = new Map();
+    for (let segment=0;segment<20;segment++) {
+      const loc = location(cycle,segment);
+      const manifest = join(archive,loc.path,'manifest.json');
+      if (!existsSync(manifest)) continue;
+      const result = read(manifest);
+      assert.equal(result.stage,loc.stage);
+      const summary = summaries.get(loc.stage) ?? {cycle,stage:loc.stage,games:0,wins:0,batches:[]};
+      summary.games+=result.games.length;
+      summary.wins+=result.stats[0].wins;
+      summary.batches.push(loc.path);
+      summaries.set(loc.stage,summary);
     }
+    rows.push(...summaries.values());
   }
   console.log(JSON.stringify({project,rows},null,2));
 }

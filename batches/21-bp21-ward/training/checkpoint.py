@@ -10,6 +10,7 @@ REPO = HERE.parents[3] / ".tools" / "sve-exp-publish"
 ARCHIVE = REPO / "batches" / "21-bp21-ward"
 BRANCH = "codex/bp21-ward"
 PROJECTS = {"levin": "守护教对雷维翁皇", "mirror": "守护教内战"}
+PHASES = {"agents": "双席对练", "hard": "困难验证", "medium": "中等验证"}
 
 
 def git(*args):
@@ -30,7 +31,8 @@ def ready(folder):
 
 
 def manifests(project):
-    return sorted((ARCHIVE / project).glob("cycle-*/*/*/manifest.json"))
+    return sorted((ARCHIVE / project).glob("cycle-*/*/*/manifest.json"),
+                  key=lambda path: (path.parents[2].name, path.parent.name))
 
 
 def in_head(path):
@@ -45,7 +47,8 @@ def batch_index(project, newest):
     folder = ARCHIVE / project
     lines = [
         f"# {PROJECTS[project]}", "",
-        "每轮 100 局双席训练，再以冻结版与桌面 Hard 预设打 100 局。",
+        "每轮 100 局双席训练，再以冻结版对桌面 Medium 预设验证 100 局。",
+        "切换前的 Hard 批次仍按困难验证记录，分别统计先后攻与胜负。",
         "双席阶段 A 使用守护估分，B 使用可见信息规则，缺省由公平搜索补足。",
         "",
         "| 轮 | 阶段 | 局号 | A 胜–负–和 | A 先攻胜 | A 后攻胜 |",
@@ -56,7 +59,7 @@ def batch_index(project, newest):
             continue
         data = read(manifest)
         stats = data["stats"][0]
-        phase = "困难验证" if data["stage"] == "hard" else "双席"
+        phase = PHASES[data["stage"]]
         index = manifest.parent.relative_to(folder).as_posix() + "/index.md"
         lines.append(
             f"| {data['cycle']} | {phase} | [{data['firstGame']}–{data['lastGame']}]({index}) | "
@@ -84,7 +87,7 @@ def checkpoint():
             if last - first != 9 or len(result["games"]) != 10:
                 raise RuntimeError(f"Incomplete archive: {manifest}")
             index = batch_index(project, manifest)
-            phase = "困难验证" if result["stage"] == "hard" else "双席对练"
+            phase = PHASES[result["stage"]]
             paths = (folder.relative_to(REPO), index)
             git("-c", "core.autocrlf=false", "add", "--", *paths)
             git("-c", "core.autocrlf=false", "commit", "-q", "--only", "-m",

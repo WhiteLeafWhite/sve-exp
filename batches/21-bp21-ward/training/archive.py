@@ -6,7 +6,7 @@ import json
 import sys
 
 SOURCES = {"agent-direct": "直接输入", "agent-rule": "席位规则", "ward-evaluator": "守护策略", "forced": "强制结算",
-           "fair-fallback": "公平搜索", "hard-bot": "困难策略"}
+           "fair-fallback": "公平搜索", "hard-bot": "困难策略", "medium-bot": "中等人机"}
 ACTIONS = {"attack": "宣告攻击", "play": "出牌", "super": "超进化", "evolve": "进化",
            "activate": "发动能力", "endMainPhase": "结束主阶段", "endMain": "结束主阶段",
            "pass": "放过响应", "selectPending": "排列触发", "selectCards": "选牌或目标",
@@ -82,6 +82,13 @@ def read_game(path, src, lock):
     check(g["winner"] == replay["info"]["result"]["winner"] and g["turn"] == replay["info"]["turn"],
           f"{gid} result mismatch")
     opt = replay["options"]
+    if lock.get("stage") == "medium":
+        check(opt["controllers"][1] == "medium", f"{gid} Medium controller")
+        check(g.get("opponentPreset") == lock.get("opponentPreset") == "medium-next-macro",
+              f"{gid} Medium preset")
+        check(lock.get("effort") == 1 and not g.get("policyBHash"), f"{gid} Medium configuration")
+        check(all(d["source"] in ("medium-bot", "forced") for d in g["decisions"] if d["by"] == 1),
+              f"{gid} Medium input sources")
     check(opt["turnOrder"] == f"player{g['first'] + 1}", f"{gid} turn order")
     check(int(gid[1:]) == g["game"], f"{gid} game number")
     if "decks" in lock:
@@ -89,6 +96,8 @@ def read_game(path, src, lock):
         check(opt["decks"] == [d["list"] for d in lock["decks"]], f"{gid} deck lists")
     if "policyHash" in lock:
         check(g["policyHash"] == lock["policyHash"], f"{gid} policy")
+    if lock.get("policyBHash"):
+        check(g.get("policyBHash") == lock["policyBHash"], f"{gid} seat B policy")
     if "restrictionId" in lock:
         check(opt["restrictionList"] == lock["restrictionId"], f"{gid} restriction list")
     if "seed" in g:
@@ -131,8 +140,9 @@ def read_game(path, src, lock):
     return data, blob, logs, probes
 
 
-def review(games, probes, seat, hard):
-    head = "困难 Bot 席" if hard and seat == 1 else actor(seat)
+def review(games, probes, seat, stage):
+    bot_seats = {"hard": "困难人机席", "medium": "中等人机席"}
+    head = bot_seats.get(stage, actor(seat)) if seat == 1 else actor(seat)
     lines = [f"# {head}复盘", "", "以下按录像自动统计。攻击次数只计宣告，未必造成伤害。T 为双方累计回合。", "",
              "| 局 | 先后手 | 结果 | 起手 | 攻击次数 | 进化次数 | 超进化 | Quick 出手 |",
              "|---|---|---|---|---:|---:|---|---:|"]
@@ -169,6 +179,9 @@ def archive(src, dest):
     check(len(files) == 10, f"Expected ten completed games, got {len(files)}")
     conf = read(src / "lock.json")
     conf.pop("folder", None)  # No workstation paths in the published snapshot.
+    for key in ("policy", "policyB", "deckA", "deckB"):
+        if conf.get(key):
+            conf[key] = str(conf[key]).replace(chr(92), "/").split("/")[-1]
     lock = (json.dumps(conf, ensure_ascii=False, indent=2) + "\n").encode()
     payload = {"lock.json": lock}
     games, probes = [], {}
@@ -188,11 +201,15 @@ def archive(src, dest):
           "Missing or duplicate seed / first player")
     project, cycle, stage, segment = src.parts[-4:]
     stage, project, cycle = (conf.get(k, v) for k, v in zip(("stage", "project", "cycle"), (stage, project, cycle)))
-    hard = "hard" in stage.lower()
+    stages = {"hard": "困难验证", "medium": "中等验证"}
+    phase = stages.get(stage, "双席训练")
     matchup = {"levin":"守护教对雷维翁皇", "mirror":"守护教内战"}.get(project, project)
     round_text = f"第 {cycle} 轮" if isinstance(cycle, int) else cycle
-    title = f"{matchup} · {round_text} · {'困难验证' if hard else '双席训练'} · 第 {a}–{b} 局"
-    note = "困难对手可读取隐藏信息，选手 1 仅使用本席视野。" if hard else "双席分别按本席视野决策。"
+    title = f"{matchup} · {round_text} · {phase} · 第 {a}–{b} 局"
+    note = {
+        "hard": "困难对手可读取隐藏信息，选手 1 仅使用本席视野。",
+        "medium": "对手使用桌面 Medium 预设，强度 1。双方仅使用本席可见信息。",
+    }.get(stage, "双席分别按本席视野决策。")
     if len({g["seed"] for g in games}) == 5:
         note += "本批采用五组洗牌种子，每组交换先后攻各打一局。"
     idx = [f"# {title}", "", note, "", "[锁定配置](lock.json) · [校验明细](manifest.json) · "
@@ -205,7 +222,8 @@ def archive(src, dest):
                    f"{g['turn']} | [导入]({g['replay']}) | [选手 1](logs/player1-{gid}.txt) · "
                    f"[选手 2](logs/player2-{gid}.txt) |")
     plan = [f"# {title}复练计划", "",
-            "本轮困难验证期间保持战术冻结。以下观察留给下一轮。" if hard else "以下供下一批对练比较，尚未验证替代线路。"]
+            f"本轮{phase}期间保持战术冻结。以下观察留给下一轮。" if stage in stages else
+            "以下供下一批对练比较，尚未验证替代线路。"]
     idx += ["", "| 席位 | 胜–负–和 | 先攻胜–负–和 | 后攻胜–负–和 | 输入来源与次数 |", "|---|---|---|---|---|"]
     totals = []
     for s in (0, 1):
@@ -216,7 +234,7 @@ def archive(src, dest):
                            secondWins=sum(g["winner"] == s for g in by_first[1]), counts=counts))
         sources = "、".join(f"{SOURCES.get(k,k)} {v}" for k, v in sorted(counts.items()))
         idx.append(f"| {actor(s)} | {score(games,s)} | {score(by_first[0],s)} | {score(by_first[1],s)} | {sources} |")
-        lines, picks = review(games, probes, s, hard)
+        lines, picks = review(games, probes, s, stage)
         payload[f"review-player{s+1}.md"] = "\n".join(lines) + "\n"
         plan += ["", f"## {actor(s)}", "", *picks,
                  "从该席可见信息重算合法伤害。若有其他选择，比较交换后可攻击的随从、对方仍能使用的守护和下回合所需的生命。" if picks else
@@ -226,6 +244,8 @@ def archive(src, dest):
     manifest = dict(project=project, cycle=cycle, stage=stage, segment=segment, seatBase=0,
                     firstGame=a, lastGame=b, stats=totals, lockSHA256=digest(lock), deckHashes=games[0]["deckHashes"],
                     policyHash=games[0]["policyHash"], games=games)
+    if stage == "medium":
+        manifest.update(opponentPreset=conf["opponentPreset"], effort=conf["effort"])
     payload["manifest.json"] = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     for name, content in payload.items():
         out = dest / name
