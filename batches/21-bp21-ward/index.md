@@ -19,6 +19,14 @@ SVE NEXT 0.4.4，提交 664335902db628e5ca017f9895ae81755c047667。主补充包�
 
 [桌面 Hard 1–10](confirmation/desktop-hard/0001-0010/index.md) · [11–20](confirmation/desktop-hard/0011-0020/index.md) · [21–30](confirmation/desktop-hard/0021-0030/index.md) · [双席先攻录像](confirmation/direct-agents/replays/g0001.json) · [双席后攻录像](confirmation/direct-agents/replays/g0002.json)
 
+使用同样 20 个配对座位与洗牌、对手和 Bot 种子，公平预设改执雷维翁原表时为 0–20，守护教原表为 8–12。这个对照衡量面对会读取隐藏信息的新版 Hard 时，换牌表能否改善表现。
+
+[雷维翁同表对照 1–10](confirmation/desktop-hard-calibration/0001-0010/index.md) · [11–20](confirmation/desktop-hard-calibration/0011-0020/index.md)
+
+## 训练进度
+
+[对雷维翁批次](levin/index.md) · [内战批次](mirror/index.md)
+
 ## 训练口径
 
 雷维翁与内战各十轮。每轮先打 100 局双席，再用该轮冻结的 A 策略对新版桌面 Hard 验证 100 局。每十局封存锁定配置、分席日志、原生录像、复盘切入点与复练计划。A 可修订牌表及估分。内战双方随 A 的当局构筑保持同表。B 使用自己的可见信息规则，未覆盖的动作交给公平搜索。所有直接输入、规则、估分、公平搜索、困难以及强制结算分别记录。
