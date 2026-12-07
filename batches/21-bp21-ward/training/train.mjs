@@ -226,9 +226,10 @@ if (command==='status') status();
 else if (command==='wave-loop') {
   outer: for (let cycle=1;cycle<=10;cycle++) {
     const segments=segmentsForCycle(cycle);
-    for (let offset=0;offset<segments.length;offset+=2) {
+    const waves=[segments.slice(0,8),segments.slice(8,10),segments.slice(10)];
+    for (const wave of waves) {
       if (existsSync(join(here,project+'.pause'))) break outer;
-      await runWave(cycle,segments.slice(offset,offset+2));
+      await runWave(cycle,wave);
     }
   }
   status();
