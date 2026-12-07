@@ -67,7 +67,10 @@ export async function requestSeatChoice({project,ordinal,ticket,view,choices,rec
         try { error=validate(answer); }
         catch { error='Invalid action structure'; }
       }
-      if (!error) return {answer,reason:reply.reason.trim().slice(0,500)};
+      if (!error) {
+        writeDesk(position,{status:'computing',project,game:ordinal,ticket});
+        return {answer,reason:reply.reason.trim().slice(0,500)};
+      }
       rejected=JSON.stringify(reply);
       writeDesk(position,{...board,error});
     }

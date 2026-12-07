@@ -11,10 +11,12 @@ async function waitForPosition(seconds,previous=null) {
   let current;
   do {
     current=readDesk(position);
-    if (current && (current.status==='complete' || current.ticket!==previous || current.error)) break;
+    if (current?.status==='complete' ||
+        current?.status==='waiting' && (current.ticket!==previous || current.error)) break;
     if (Date.now()<deadline) await sleep(160);
   } while (Date.now()<deadline);
-  return current && (current.status==='complete' || current.ticket!==previous || current.error) ?
+  return current?.status==='complete' ||
+    current?.status==='waiting' && (current.ticket!==previous || current.error) ?
     current : {status:'computing',project,game};
 }
 
