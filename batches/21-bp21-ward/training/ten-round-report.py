@@ -42,10 +42,6 @@ def snapshot():
     return head, paths, blobs
 
 
-def window(project, cycle):
-    return 130 if project == "mirror" and cycle == 1 else 100
-
-
 def batch(project, cycle, stage, offset):
     start = (cycle - 1) * 200 + offset + 1
     folder = f"{project}/cycle-{cycle:02}/{stage}/{start:04}-{start+9:04}"
@@ -54,24 +50,27 @@ def batch(project, cycle, stage, offset):
 
 def expected(project):
     for cycle in range(1, 11):
-        for offset in range(0, 100, 10):
-            yield batch(project, cycle, "agents", offset)
-        yield batch(project, cycle, "medium", window(project, cycle))
+        for offset in range(0, 200, 10):
+            yield batch(project, cycle, "agents" if offset < 100 else "medium", offset)
 
 
 def historical(project):
-    # 雷维翁首轮的困难和补跑的中等可以同号，完整阶段路径才是批次标识。
-    for offset in range(100, 200 if project == "levin" else 130, 10):
-        yield batch(project, 1, "hard", offset)
+    # 两条线的历史困难可以与中等同号，完整阶段路径才是批次标识。
     for cycle in range(1, 11):
         for offset in range(100, 200, 10):
-            if offset != window(project, cycle):
-                yield batch(project, cycle, "medium", offset)
+            yield batch(project, cycle, "hard", offset)
 
 
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def pair_key(game):
+    bots = game["botSeeds"]
+    require(isinstance(bots, list) and len(bots) == 2 and all(isinstance(s, str) and s for s in bots),
+            f"第 {game['game']} 局缺少双方 Bot 种子")
+    return game["seed"], game["first"], tuple(bots)
 
 
 def validate(folder, meta, paths, blobs):
@@ -95,6 +94,7 @@ def validate(folder, meta, paths, blobs):
         n = g["game"]
         require(g["first"] in (0, 1) and g["winner"] in (0, 1, None) and g["seed"],
                 f"第 {n} 局座次、胜负或种子异常")
+        pair_key(g)
         require(g["policyHash"] == policy and g["deckHashes"] == decks, f"第 {n} 局配置不符")
         if stage in PRESETS:
             require(g["opponentPreset"] == PRESETS[stage], f"第 {n} 局验收预设错误")
@@ -142,15 +142,13 @@ def history(project, paths, blobs):
         if folder in actual:
             games, _ = validate(folder, meta, paths, blobs)
             rows[meta[0], meta[1]].extend(games)
-    print("\n### 历史加测（不计入正式成绩）")
-    for stage, label in (("hard", "困难"), ("medium", "中等")):
-        total = []
-        for (cycle, kind), games in sorted(rows.items()):
-            if kind == stage:
-                total.extend(games)
-                spans = ranges([g["game"] for g in games if g["game"] % 10 == 1])
-                print(f"- 第 {cycle} 轮{label}，局号 {spans}，{len(games)} 局，{score(games)}。")
-        print(f"- 历史{label}共 {len(total)} 局，{score(total)}。")
+    print("\n### 历史困难加测（不计入正式成绩）")
+    total = []
+    for (cycle, _), games in sorted(rows.items()):
+        total.extend(games)
+        spans = ranges([g["game"] for g in games if g["game"] % 10 == 1])
+        print(f"- 第 {cycle} 轮困难，局号 {spans}，{len(games)} 局，{score(games)}。")
+    print(f"- 历史困难共 {len(total)} 局，{score(total)}。")
 
 
 def report(project, paths, blobs):
@@ -177,28 +175,35 @@ def report(project, paths, blobs):
                 by_round[cycle]["holdout"].extend(games)
 
     print(f"\n## {PROJECTS[project]}")
-    print("| 轮次 | 冻结版本 | 正式验收局号 | 双席 | 其中留出 | 正式中等 |")
-    print("|---:|---|---|---|---|---|")
+    print("| 轮次 | 冻结版本 | 正式验收局号 | 双席 | 其中留出 | 正式中等 | 相对前轮新增验收配对键 |")
+    print("|---:|---|---|---|---|---|---:|")
     totals = defaultdict(list)
+    seen = set()
     complete = 0
     for i in range(1, 11):
         row = by_round[i]
         if len(versions[i]) > 1:
             errors.append(f"第 {i} 轮留出与验收的冻结设置、牌表或策略不一致")
-        complete += len(row["agents"]) == 100 and len(row["medium"]) == 10 and len(versions[i]) == 1
+        keys = {pair_key(g) for g in row["medium"]}
+        if len(keys) != len(row["medium"]):
+            errors.append(f"第 {i} 轮中等验收的配对键在批次间重复")
+        complete += len(row["agents"]) == 100 and len(keys) == 100 and len(versions[i]) == 1
         variant = "、".join(sorted({v[0] for v in versions[i]})) or "—"
-        first = (i - 1) * 200 + window(project, i) + 1
-        print(f"| {i} | {variant} | {first}–{first+9} | " + " | ".join(score(row[s]) for s in LABELS) + " |")
+        spans = ranges([g["game"] for g in row["medium"] if g["game"] % 10 == 1]) or "—"
+        print(f"| {i} | {variant} | {spans} | " + " | ".join(score(row[s]) for s in LABELS) +
+              f" | {len(keys-seen)}/{len(keys)} |")
+        seen.update(keys)
         for stage in LABELS:
             totals[stage].extend(row[stage])
-    print("| 合计 | — | — | " + " | ".join(score(totals[s]) for s in LABELS) + " |")
+    print("| 合计 | — | — | " + " | ".join(score(totals[s]) for s in LABELS) +
+          f" | {len(seen)}/{len(totals['medium'])} |")
     total = len(totals["agents"]) + len(totals["medium"])
-    print(f"\n完整轮次 {complete}/10，已核对正式批次 {total//10}/110 批，共 {total}/1100 局。")
+    print(f"\n完整轮次 {complete}/10，已核对正式批次 {total//10}/200 批，共 {total}/2000 局。")
     for stage, label in LABELS.items():
         games = totals[stage]
-        unique = len({(g["seed"], g["first"]) for g in games})
+        unique = len({pair_key(g) for g in games})
         print(f"- {label} {len(games)} 局，{len({g['seed'] for g in games})} 个洗牌种子，"
-              f"{unique} 个不同的种子与先后攻组合，重复使用 {len(games)-unique} 局。")
+              f"{unique} 个不同配对键，重复使用 {len(games)-unique} 局。")
     if missing:
         print(f"正式未归档 {len(missing)} 批，局号 {ranges(missing)}。")
     try:
@@ -215,9 +220,10 @@ def main():
     print(f"# BP21 守护教自动训练 · HEAD {head[:12]}")
     print("各格依次为 A 总计 / 先攻 / 后攻，均按胜-负-和排列。破折号表示该阶段无记录。")
     print("每轮双席前 80 局供四个候选配对比较，末 20 局为胜出版本留出，已计入双席。")
-    print("每轮正式计双席 100 局和中等 10 局。保存编号每轮跨度 200，取本轮第 101–110 局中等，"
-          "内战首轮取第 131–140 局。旧困难和其余中等均单列为历史加测。")
-    print("验收跨轮复用固定种子，累计运行次数不代表独立样本数。排除基准测试与实席训练。")
+    print("两线从首轮起每轮 100 局双席、100 局中等验收。每轮第 101–200 局只计中等，"
+          "同号困难仅列作历史加测。排除基准测试与实席训练。")
+    print("按实际洗牌种子、先后攻及双方 Bot 种子识别配对键，新增数以此前所有轮次为参照。"
+          "跨轮重复运行不增加独立证据，不同配对键也不保证统计独立。")
     status = max(report(project, paths, blobs) for project in PROJECTS)
     print("\n" + ["两线各十轮均已完整归档。", "两线尚未全部归档。", "存在异常，需核对归档。"][status])
     return status

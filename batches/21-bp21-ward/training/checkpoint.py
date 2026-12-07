@@ -24,18 +24,8 @@ def git(*args):
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
-def official(project, folder):
-    if LIVE:
-        return True
-    stage = folder.parent.name
-    if stage == "agents":
-        return True
-    if stage != "medium":
-        return False
-    cycle = int(folder.parents[1].name.split("-")[-1])
-    start = int(folder.name.split("-")[0])
-    plan = read(HERE / "validation-plan.json")
-    return start == (plan["firstCycleValidationStart"][project] if cycle == 1 else 200 * (cycle - 1) + 101)
+def official(folder):
+    return LIVE or folder.parent.name in ("agents", "medium")
 
 
 def ready(folder):
@@ -61,8 +51,8 @@ def batch_index(project, newest, tracked):
         "每轮 100 局练习，再用冻结版验收 10 局桌面 Medium。",
         "B 子 agent 直接完成练习局全部非强制选择，验收由 Medium 担任对手。",
     ] if LIVE else [
-        "每轮 100 局双席训练，再以冻结版对桌面 Medium 预设验收 10 局。",
-        "之前完成的 Hard 和额外 Medium 批次按历史加测保留，正式结果单列。",
+        "每轮 100 局双席训练，再以冻结版对桌面 Medium 预设验收 100 局。",
+        "先前的困难批次作为历史加测保留。",
         "双席阶段 A 使用守护估分，B 使用可见信息规则，缺省由公平搜索补足。",
     ]
     lines = [
@@ -76,7 +66,7 @@ def batch_index(project, newest, tracked):
             continue
         data = read(manifest)
         stats = data["stats"][0]
-        phase = PHASES[data["stage"]] if official(project, manifest.parent) else PHASES[data["stage"]] + "（历史加测）"
+        phase = PHASES[data["stage"]] if official(manifest.parent) else PHASES[data["stage"]] + "（历史加测）"
         index = manifest.parent.relative_to(folder).as_posix() + "/index.md"
         lines.append(
             f"| {data['cycle']} | {phase} | [{data['firstGame']}–{data['lastGame']}]({index}) | "
@@ -96,7 +86,7 @@ def checkpoint():
         for manifest in manifests(project):
             key = manifest.relative_to(REPO).as_posix()
             if key in tracked:
-                total += official(project, manifest.parent)
+                total += official(manifest.parent)
                 continue
             folder = manifest.parent
             if not ready(folder):
@@ -113,14 +103,14 @@ def checkpoint():
                 f"{title} {phase}第 {first}–{last} 局", "--", *paths)
             tracked.add(key)
             print(f"{git('rev-parse', '--short', 'HEAD')} {title} {phase} {first}–{last}", flush=True)
-            total += official(project, folder)
+            total += official(folder)
     return total
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     follow = "follow" in sys.argv[1:]
-    total_batches = 220
+    total_batches = 220 if LIVE else 400
     pause_marker = HERE / ("live-checkpoint.pause" if LIVE else "checkpoint.pause")
     while True:
         try:

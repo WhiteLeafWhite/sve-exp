@@ -40,10 +40,7 @@ def load_project(project, paths, blobs):
             if group in groups and groups[group][0] != version:
                 raise ValueError(f"{folder} 同一组配置变化")
             rows = groups.setdefault(group, (version, {}))[1]
-            bots = tuple(g["botSeeds"])
-            if len(bots) != 2 or not all(bots):
-                raise ValueError(f"{folder} 缺少双方 Bot 种子")
-            key = (g["seed"], g["first"], bots)
+            key = archive["pair_key"](g)
             if key in rows:
                 raise ValueError(f"{folder} 组内配对键重复")
             rows[key] = Game(key, g["winner"], g["game"], f"{folder}/logs/player1-{g['id']}.txt")
@@ -157,11 +154,14 @@ def medium(groups, hits):
     print("\n### 正式中等验收按冻结版本去重")
     by_version = defaultdict(list)
     all_keys = set()
+    total = 0
     for (cycle, kind, _), (version, rows) in groups.items():
         if kind != "中等":
             continue
-        ids = [row.number for row in rows.values()]
-        print(f"- 第 {cycle} 轮 {version.label}，局号 {min(ids)}–{max(ids)}，{len(rows)}/10 局，{score(rows)}。")
+        ids = archive["ranges"]([row.number for row in rows.values() if row.number % 10 == 1])
+        print(f"- 第 {cycle} 轮 {version.label}，局号 {ids}，{len(rows)}/100 局，{score(rows)}，"
+              f"相对之前各轮新增 {len(rows.keys()-all_keys)} 个键，复用 {len(rows.keys() & all_keys)} 个。")
+        total += len(rows)
         by_version[version].append(rows)
         all_keys.update(rows)
     unique = {}
@@ -176,7 +176,8 @@ def medium(groups, hits):
         print(f"- {version.label}（{version.policy[:8]}）运行 {n} 局，同版本重复 {n-len(same)} 局，"
               f"剔除胜负不一致的 {len(same)-len(unique[version])} 个键，"
               f"可比较 {len(unique[version])} 局，{score(unique[version])}。")
-    print(f"正式中等验收共有 {len(all_keys)} 个不同配对键。")
+    print(f"正式中等运行 {total}/1000 局，共有 {len({k[0] for k in all_keys})} 个洗牌种子、"
+          f"{len(all_keys)} 个不同配对键，跨轮复用 {total-len(all_keys)} 局。")
     if len(unique) < 2:
         print("尚无第二个冻结版本，不能比较策略变化。")
     for a, b in combinations(unique, 2):
@@ -208,7 +209,7 @@ def report(head, paths, blobs, project):
     hits = read_hits(head, groups)
     print(f"\n## {archive['PROJECTS'][project]}")
     total = sum(len(rows) for _, rows in groups.values())
-    print(f"正式批次 {total//10}/110 批，共 {total}/1100 局。尚缺批次 " +
+    print(f"正式批次 {total//10}/200 批，共 {total}/2000 局。尚缺批次 " +
           "、".join(f"{k} {missing[k]}" for k in ("候选", "留出", "中等")) + "。")
     print("\n### 同轮前 80 局")
     for cycle in range(1, 11):
@@ -230,11 +231,12 @@ def report(head, paths, blobs, project):
 def main():
     head, paths, blobs = archive["snapshot"]()
     print(f"# BP21 自动训练配对复盘 · HEAD {head[:12]}")
-    print("每轮 100 局双席加 10 局正式中等。保存编号每轮跨度 200，取本轮第 101–110 局中等，"
-          "内战首轮取 131–140。旧困难与多跑中等仅列为历史加测，实席排除。")
+    print("每轮 100 局双席加 100 局正式中等，从首轮起第 101–200 局只计中等。"
+          "旧困难单列为历史加测，同号不能替代中等。实席排除。")
     print("战绩均为 A 席胜-负-和。历史加测依次列出总计 / 先攻 / 后攻。")
     print("配对键由洗牌种子、先后攻和双方 Bot 种子构成。每个候选计划 20 局，"
-          "只比较相同键的交集。留出仅查规则动作。中等跨轮同版本同键只计一次。")
+          "只比较相同键的交集。留出仅查规则动作。中等按实际种子统计，同版本同键比较时只计一次，"
+          "不同键也不保证统计独立。")
     print("规则动作按本席日志标记计数，合击可能连续记录两次攻击。未触发不能说明规则有效。")
     return max(report(head, paths, blobs, p) for p in archive["PROJECTS"])
 

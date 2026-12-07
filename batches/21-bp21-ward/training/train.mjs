@@ -19,12 +19,8 @@ const read = path => JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''))
 const validation = read(join(here,'validation-plan.json'));
 assert.equal(validation.preset,'medium-next-macro');
 assert.equal(validation.effort,1);
-assert.equal(validation.games,10);
-const firstValidationStart = validation.firstCycleValidationStart[project];
-assert(Number.isInteger(firstValidationStart) && firstValidationStart>=101 &&
-  firstValidationStart<=191 && (firstValidationStart-1)%10===0);
-const segmentsForCycle = cycle => [...Array.from({length:10},(_,i)=>i),
-  cycle===1 ? (firstValidationStart-1)/10 : 10];
+assert.equal(validation.games,100);
+const segments=Array.from({length:10+validation.games/10},(_,i)=>i);
 const initialDeck = '../decks/ward.json';
 const opponent = '../decks/token.json';
 const agentB = project === 'levin' ? 'levin-b.mjs' : 'mirror-b.mjs';
@@ -136,9 +132,9 @@ function configured(cycle,segment) {
     const isValidation = loc.stage!=='agents';
     if (isValidation) policyB=null;
     seedOffset=offset+(isValidation?100:80);
-    seedBank=isValidation
-      ? cycle===1 && project==='levin' ? 'bp21-levin-medium-cycle01-v1' : `bp21-${project}-medium-fixed-v1`
-      : `bp21-${project}-train-holdout-c${cycle}`;
+    const standardBank=`bp21-${project}-medium-fixed-v1`;
+    const validationBank=cycle===1 ? validation.firstCycleSeedBank[project] ?? standardBank : standardBank;
+    seedBank=isValidation ? validationBank : `bp21-${project}-train-holdout-c${cycle}`;
   }
   save(configPath,{project,cycle,stage:loc.stage,first:loc.first,last:loc.last,
     output:'output/'+loc.path,variant,settings,reason,policy,policyB,deckA,deckB,seedBank,seedOffset,
@@ -205,7 +201,7 @@ function status() {
   const rows = [];
   for (let cycle=1;cycle<=10;cycle++) {
     const summaries = new Map();
-    for (const segment of segmentsForCycle(cycle)) {
+    for (const segment of segments) {
       const loc = location(cycle,segment);
       const manifest = join(archive,loc.path,'manifest.json');
       if (!existsSync(manifest)) continue;
@@ -225,7 +221,6 @@ function status() {
 if (command==='status') status();
 else if (command==='wave-loop') {
   outer: for (let cycle=1;cycle<=10;cycle++) {
-    const segments=segmentsForCycle(cycle);
     const waves=[segments.slice(0,8),segments.slice(8,10),segments.slice(10)];
     for (const wave of waves) {
       if (existsSync(join(here,project+'.pause'))) break outer;
@@ -236,7 +231,7 @@ else if (command==='wave-loop') {
 }
 else {
   outer: for (let cycle=1;cycle<=10;cycle++) {
-    for (const segment of segmentsForCycle(cycle)) {
+    for (const segment of segments) {
       const loc = location(cycle,segment);
       if (sealed(cycle,segment)) continue;
       if (existsSync(join(here,project+'.pause'))) break outer;
