@@ -11,8 +11,11 @@ SVE NEXT 0.4.4，提交 664335902db628e5ca017f9895ae81755c047667。主补充包�
 | 旧困难 hard-next，完整强度 | 27–3 | 13/15 | 14/15 |
 | 新版桌面困难 hard-next-macro-in，完整强度 | 12–18 | 6/15 | 6/15 |
 | 双席直接输入加公平搜索补足 | 2–0 | 1/1 | 1/1 |
+| 加估分并扩大搜索后对新版桌面 Hard，同种子前 20 局 | 10–10 | 4/10 | 6/10 |
 
-旧困难与新版困难的种子不同。两局双席样本主要验证可见信息与操作流程。新版桌面困难的结果不足以确认原表优势。
+旧困难与新版困难的种子不同。两局双席样本主要验证可见信息与操作流程。新版桌面困难的结果不足以确认原表优势。加入估分并扩大搜索后打平，同一组种子的原始成绩为 8–12。两项改动一起测试，胜场变化不能归结为单一参数。1GX79A 作为两线可修订的训练起点，不把新困难验证写成通过。
+
+[估分复测 1–10](confirmation/desktop-hard-eval/0001-0010/index.md) · [11–20](confirmation/desktop-hard-eval/0011-0020/index.md)
 
 [桌面 Hard 1–10](confirmation/desktop-hard/0001-0010/index.md) · [11–20](confirmation/desktop-hard/0011-0020/index.md) · [21–30](confirmation/desktop-hard/0021-0030/index.md) · [双席先攻录像](confirmation/direct-agents/replays/g0001.json) · [双席后攻录像](confirmation/direct-agents/replays/g0002.json)
 
