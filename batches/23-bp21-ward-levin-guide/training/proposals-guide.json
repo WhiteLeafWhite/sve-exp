@@ -199,13 +199,11 @@
       }
     },
     {
-      "label": "G-crest",
-      "reason": "提高可启动纹章和三至五守护的价值。",
+      "label": "G-crest-order",
+      "reason": "对手空场且无剩余 PP，最后 1 PP 能确定补上第五守护时，比较先补后开纹章。动作发生前后均核对合法性，并记录实际改序。",
+      "policy": "ward-crest-order.mjs",
       "settings": {
-        "weights": {
-          "liveCrest": 0.8,
-          "thirdWard": 0.85
-        }
+        "crestOrder": true
       }
     }
   ],

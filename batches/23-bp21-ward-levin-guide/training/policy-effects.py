@@ -82,7 +82,8 @@ def marked_actions(text):
             hits.append((reason, turn, n))
         elif (verb, reason) in {("起手", "opening"), ("出牌", "oneDrop"),
                                 ("出牌", "albertPlay"), ("发动能力", "albert"),
-                                ("选牌或目标", "albertTarget")}:
+                                ("选牌或目标", "albertTarget"), ("出牌", "crestOrder"),
+                                ("发动能力", "crestOrderResume")}:
             hits.append((reason, turn, n))
         elif verb in ("宣告攻击", "攻击", "attack") and reason in ("clearAlbert", "clearEngine"):
             hits.append(("清雷灭卿" if reason == "clearAlbert" else reason, turn, n))

@@ -6,4 +6,4 @@
 
 重点依次检查开局和前两费、三守护维尔伯特、弓手与纹章、补资源与抢血、雷灭卿防斩。L3 为各轮对照。策略、理由与牌表固定在各批的 `lock.json`，逐局有原生录像及分席日志。
 
-[守护教打法 skill](../../skills/sve-bp21-ward-vs-levin/SKILL.md) · [历史十轮与牌表](../21-bp21-ward/index.md) · [候选计划](training/proposals-guide.json) · [十局批次](levin/index.md)
+[守护教打法 skill](../../skills/sve-bp21-ward-vs-levin/SKILL.md) · [本期逐轮成绩](results.md) · [历史十轮与牌表](../21-bp21-ward/index.md) · [候选计划](training/proposals-guide.json) · [十局批次](levin/index.md)

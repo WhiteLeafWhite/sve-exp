@@ -15,6 +15,8 @@
 
 **同一手牌，先后攻可以走出不同曲线。** 旧档第 137、138 局，起手都是 CP04-101、萨莉莎 BP15-097、BP15-109、三费维尔伯特。两局都留。先攻第 137 局用 1 费 CP04-101、2 费萨莉莎，3 费下 BP13-091 并付 PP 进化，4 费才下三费维尔伯特并进化。后攻第 138 局也先下 CP04-101，随后抽到 BP13-091，第 2、3 回合分别用 EP 进化 BP13-091 和维尔伯特。第 101、102 局则都把「1 费 2/2＋五费维尔伯特两张＋七费 BP08-086」整手换掉。[第 137、138 局录像与日志](https://github.com/WhiteLeafWhite/sve-exp/tree/codex/bp21-ward/batches/21-bp21-ward/levin/cycle-01/medium/0131-0140) · [第 101、102 局](https://github.com/WhiteLeafWhite/sve-exp/tree/codex/bp21-ward/batches/21-bp21-ward/levin/cycle-01/medium/0101-0110)
 
+**先攻配合留的新训例子。** 第 211、231 局的先攻四张都是贝尔迪俪亚、狐耳圣骑士、三费维尔伯特和四费维尔伯特。第 231 局保留，首回合空过，2 PP 出贝尔并进化回 1 抽 1，最终 8 血获胜。第 211 局重抽，最终落败。同牌序的后攻两种策略都保留、都落败。第二轮同座次同种子 20 对，`G-open` 的起手规则触发六次，实际改变两次选择，只有这场先攻从负变胜。可以把这手记作先攻的配合留，尤其已有 2 至 4 费的后续；前两回合完全没有动作时仍倾向整手换。[第 211 局起手](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-02/agents/0211-0220/replays/g0211.json) · [第 231 局起手](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-02/agents/0231-0240/replays/g0231.json)
+
 ## 从 1 PP 到 10 PP
 
 表内按我方可用费用读。先攻在自己的第 7 回合、后攻在自己的第 6 回合起可用 SEP，双方各 1 点。技能进化费用、进化牌余量和五个场位都要实数。每回合先算当前合法斩杀，再决定要把 PP 用于解场、进化还是铺场。
