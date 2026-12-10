@@ -10,10 +10,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const training = dirname(here);
 const workspace = resolve(here, '../../../../..');
 const archive = join(workspace, '.tools/sve-exp-publish/batches/25-bp21-ward-13-inferno-levin');
-const matches = ['inferno','levin'];
+const rounds = {levin: 10, inferno: 10, handless: 10, puppet: 1, academy: 1};
+const policies = {
+  levin: 'levin-b.mjs',
+  inferno: 'ward-study/inferno-b.mjs',
+  handless: 'ward-study/inferno-b.mjs',
+  puppet: 'ward-study/puppet-b.mjs',
+  academy: 'ward-study/academy-b.mjs',
+};
 const stages = ['agents','medium'];
 const variants = ['misato','snake'];
-const rounds = 10;
 const settings = {
   weights: {pressure: 0.08},
   opening: false,
@@ -42,13 +48,12 @@ function plan(project, cycle, stage) {
     const first = seedOffset + 10*group + 1;
     const last = first+9;
     const loc = relative(project,cycle,stage,first,last);
-    const rules = project === 'levin' ? 'levin-b.mjs' : 'ward-study/inferno-b.mjs';
     const options = {
       project,cycle,stage,first,last,variant,settings,seedOffset,
       seedBank: `bp21-ward-body-v1-${project}-${stage}-c${asId(cycle,2)}`,
       reason: '同组相同洗牌、座次和 Bot 种子。守护教仅替换三张一费守护。',
       policy: 'ward-study/ward-a.mjs',
-      policyB: stage === 'agents' ? rules : null,
+      policyB: stage === 'agents' ? policies[project] : null,
       opponentPreset: stage === 'medium' ? 'medium-next-macro' : null,
       effort: 1,
       deckA: `ward-study/decks/${variant}.json`,
@@ -128,7 +133,7 @@ async function wave(batches, workers) {
 
 const [command,project,workersText = '12'] = process.argv.slice(2);
 assert(['status','run'].includes(command),'use run or status');
-assert(matches.includes(project),'choose levin or inferno');
+assert(Object.hasOwn(rounds,project),'choose levin, inferno, handless, puppet or academy');
 const workers = Number(workersText);
 assert(Number.isInteger(workers) && workers > 0);
 checkDeckOrder();
@@ -136,14 +141,22 @@ checkDeckOrder();
 if (command === 'run') {
   const deck = join(here,'decks',project+'.json');
   assert(existsSync(deck),'Missing locked opponent deck: '+deck);
-  for (let cycle = 1; cycle <= rounds; cycle++) {
+  if (project === 'puppet' || project === 'academy') {
+    for (const prior of ['inferno','handless']) {
+      for (let cycle = 1; cycle <= rounds[prior]; cycle++) {
+        assert(stages.every(stage=>plan(prior,cycle,stage).every(sealed)),
+          `Finish ${prior} before starting ${project}`);
+      }
+    }
+  }
+  for (let cycle = 1; cycle <= rounds[project]; cycle++) {
     for (const stage of stages) {
       await wave(plan(project,cycle,stage),workers);
       console.log(`SEALED ${project} ${cycle} ${stage} 100`);
     }
   }
 } else {
-  for (let cycle = 1; cycle <= rounds; cycle++) {
+  for (let cycle = 1; cycle <= rounds[project]; cycle++) {
     const count = stages.map(stage=>plan(project,cycle,stage).filter(sealed).length * 10);
     console.log(project,cycle,count.join(' '));
   }
