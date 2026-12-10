@@ -61,6 +61,8 @@ def batch_index(project, newest, tracked):
         "先前的困难批次作为历史加测保留。",
         "双席阶段 A 使用守护估分，B 使用可见信息规则，缺省由公平搜索补足。",
     ]
+    if DRAGON:
+        rules.remove("先前的困难批次作为历史加测保留。")
     lines = [
         f"# {PROJECTS[project]}", "", *rules,
         "",

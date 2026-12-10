@@ -99,6 +99,15 @@ def validate(folder, meta, paths, blobs):
     require(manifest["policyHash"] == policy and manifest["deckHashes"] == decks,
             "牌表或策略摘要不符")
     require(f"{folder}/policies/{policy}.mjs" in paths, "缺少 A 策略快照")
+    if DRAGON:
+        require(lock["effort"] == 1 and lock["restrictionId"] == "10_26_JPN",
+                "侮蔑龙系列的验收强度或禁限表错误")
+        b_policy = lock.get("policyBHash")
+        require(b_policy != policy and bool(b_policy) == (stage == "agents"),
+                "B 席自写策略与阶段不符")
+        if b_policy:
+            require(f"{folder}/policies/{b_policy}.mjs" in paths, "缺少 B 策略快照")
+        require(lock.get("opponentPreset") == PRESETS.get(stage), "锁定的 B 席预设错误")
     for g in games:
         n = g["game"]
         require(g["first"] in (0, 1) and g["winner"] in (0, 1, None) and g["seed"],
@@ -107,6 +116,12 @@ def validate(folder, meta, paths, blobs):
         require(g["policyHash"] == policy and g["deckHashes"] == decks, f"第 {n} 局配置不符")
         if stage in PRESETS:
             require(g["opponentPreset"] == PRESETS[stage], f"第 {n} 局验收预设错误")
+        if DRAGON:
+            require(g.get("policyBHash") == b_policy, f"第 {n} 局 B 席策略与锁定不符")
+            if stage == "medium":
+                sources = set(g["counts"][1])
+                require(sources <= {"forced", "medium-bot"} and "medium-bot" in sources,
+                        f"第 {n} 局含非中等的龙方输入")
         require(f"{folder}/{g['replay']}" in paths and
                 all(f"{folder}/logs/player{s}-g{n:04}.txt" in paths for s in (1, 2)),
                 f"第 {n} 局缺录像或分席日志")
