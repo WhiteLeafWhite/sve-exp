@@ -227,11 +227,11 @@
       }
     },
     {
-      "label": "G-albert",
-      "reason": "仅启用三守护维尔伯特直接处理已进化高攻雷灭卿的规则。",
+      "label": "G-damage",
+      "reason": "用新种子复测加大压血权重，与降低压血权重的版本同轮配对。",
       "settings": {
-        "tactics": {
-          "albert": true
+        "weights": {
+          "pressure": 0.25
         }
       }
     }
@@ -255,12 +255,11 @@
       }
     },
     {
-      "label": "G-shield",
-      "reason": "提高低血有第二道守护的收益和无守护的代价。",
+      "label": "G-no-guard",
+      "reason": "用新种子复测是否应关闭额外横置，并与保留三守护和极端留换分别配对。",
       "settings": {
-        "weights": {
-          "shield": 1.2,
-          "exposed": -0.9
+        "tactics": {
+          "guard": false
         }
       }
     }

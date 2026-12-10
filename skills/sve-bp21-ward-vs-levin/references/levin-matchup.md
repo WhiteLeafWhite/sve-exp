@@ -49,6 +49,13 @@
 
 新训第 615 和 635 局恢复前 **127** 次输入。雷维翁已十三墓，两只横置的 2/2 分别是弓手和蜜姆。萨莉沙减防给弓手、破坏给蜜姆，可当回合打脸 2，但弓手缩成 1/1 仍可打随从 3。反过来先缩小蜜姆、用破坏清弓手，则保留的是 1/1 守护，本回合少打 2。优先级由我方能否承受下一发打 3、能否穿过蜜姆及是否有斩杀决定。两个版本这局都输，整轮同种子 20 对的胜负也完全一致。[第 615 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-04/agents/0611-0620/replays/g0615.json) · [第 635 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-04/agents/0631-0640/replays/g0635.json)
 
+| 新训第 6 轮，恢复到决策前 | 本回合的明确取舍 |
+|---|---|
+| 第 1003／1043 局，前 **31** 次输入，先攻 3 PP 回合剩 1 PP，双方 20 血。对方只剩横置 3/1，我方萨莉沙能攻击，团员刚登场。 | 要续航就用这一费进化团员，回 1 抽 1，让萨莉沙换掉 3/1。第 1043 局场上留 3/3、手中四张，最终胜。第 1003 局用一费铺第三守护，萨莉沙打脸 2，敌方仍留 3 攻，最终负。 [第 1003 局](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-06/agents/1001-1010/replays/g1003.json) · [第 1043 局](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-06/agents/1041-1050/replays/g1043.json) |
+| 第 1004／1024 局，前 **77** 次输入，后攻 5 PP 回合，我方 7 血对 17。奥莉薇刚进化，敌方有横 4/3、横 1/1、直立 4/3。 | 把进化的 5 点给横置 4/3，奥莉薇再用攻击清 1/1，可留下更健康的奥莉薇，让两只 2/2 打脸 4。第 1024 局这样多打 2，代价是给对方留了直立 4/3，最终胜。第 1004 局三只全清、打脸 2，最终负。先按剩余的 4 攻和公开爆发算自身安全，再决定能否留怪。 [第 1004 局](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-06/agents/1001-1010/replays/g1004.json) · [第 1024 局](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-06/agents/1021-1030/replays/g1024.json) |
+
+提高和降低压血估值各在首轮同种子试验多赢一场，翻胜发生在不同局面。把原先局面压力、交易后的身材和下一轮资源一起算，避免只照单一压血方向打。
+
 ## 旧十轮录像接手
 
 前缀是**已恢复的输入条数**，T 为双方累计回合。站在守护教视角，先停在前缀做选择，再对照原局。
