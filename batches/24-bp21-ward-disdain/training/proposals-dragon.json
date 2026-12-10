@@ -1,0 +1,177 @@
+{
+  "baseline": {
+    "label": "D0",
+    "reason": "沿用守护教基准估分，配对比较先后攻与同种子决策。",
+    "policy": "ward-tactical.mjs",
+    "settings": {
+      "weights": {
+        "pressure": 0.08
+      },
+      "opening": false,
+      "tactics": {
+        "oneDrop": false,
+        "guard": true,
+        "albert": false
+      }
+    }
+  },
+  "variants": {
+    "D-press": {
+      "reason": "提高觉醒前可兑现伤害的估值。",
+      "settings": {
+        "weights": {
+          "pressure": 0.25
+        }
+      }
+    },
+    "D-reserve": {
+      "reason": "提高三守护时手中补场牌的估值，以应对连续扫场。",
+      "settings": {
+        "weights": {
+          "reserve": 0.55
+        }
+      }
+    },
+    "D-no-guard": {
+      "reason": "关闭额外补横守护规则，核对同一公开场攻下的取舍。",
+      "settings": {
+        "tactics": {
+          "guard": false
+        }
+      }
+    },
+    "D-open": {
+      "reason": "只比较极端起手的整手换牌。",
+      "settings": {
+        "opening": true
+      }
+    },
+    "D-one": {
+      "reason": "只优先先攻一费 2/2，持有两种时先出美里。",
+      "settings": {
+        "tactics": {
+          "oneDrop": true
+        }
+      }
+    },
+    "D-shield": {
+      "reason": "提高低血时第二道守护的价值，记录何时能拦疾驰。",
+      "settings": {
+        "weights": {
+          "shield": 1.15,
+          "exposed": -0.85
+        }
+      }
+    },
+    "D-crest": {
+      "reason": "提高纹章与三守护的估值，核对能否跨过龙方当前的清场线。",
+      "settings": {
+        "weights": {
+          "liveCrest": 0.8,
+          "thirdWard": 0.85
+        }
+      }
+    },
+    "D-refill": {
+      "reason": "提高超进化点补充和墓场有合法复活目标的价值。",
+      "settings": {
+        "weights": {
+          "refill": 0.7,
+          "reanimate": 0.65
+        }
+      }
+    },
+    "D-thin": {
+      "reason": "降低第三守护和随从堆叠的估值，比较给扫场后保留手牌的价值。",
+      "settings": {
+        "weights": {
+          "thirdWard": 0.25,
+          "destroyEngine": 0.35
+        }
+      }
+    },
+    "D-calm": {
+      "reason": "降低压血权重，优先观察交换、止损与资源是否更有利。",
+      "settings": {
+        "weights": {
+          "pressure": -0.18
+        }
+      }
+    },
+    "D-engine": {
+      "reason": "对有公开可支付自伤来源的进化旧绝杰或烈绝加重威胁估值。",
+      "policy": "ward-vs-disdain.mjs",
+      "settings": {"weights": {"galmieuxFuel": -1}}
+    },
+    "D-sweep": {
+      "reason": "只额外惩罚会被一次公开扫场及其连锁击破的己方守护。",
+      "policy": "ward-vs-disdain.mjs",
+      "settings": {"weights": {"sweepExposure": -0.35}}
+    },
+    "D-engine-sweep": {
+      "reason": "同时比较公开自伤引擎和扫场身材两项，观察取舍是否互相影响。",
+      "policy": "ward-vs-disdain.mjs",
+      "settings": {"weights": {"galmieuxFuel": -1, "sweepExposure": -0.35}}
+    },
+    "D-burn": {
+      "reason": "提高大维尔伯特在场时守护离场直伤的权重。",
+      "settings": {
+        "weights": {
+          "deathBurn": 0.95
+        }
+      }
+    }
+  },
+  "rounds": {
+    "1": [
+      "D-press",
+      "D-reserve",
+      "D-no-guard"
+    ],
+    "2": [
+      "D-open",
+      "D-one",
+      "D-shield"
+    ],
+    "3": [
+      "D-engine",
+      "D-sweep",
+      "D-engine-sweep"
+    ],
+    "4": [
+      "D-reserve",
+      "D-refill",
+      "D-thin"
+    ],
+    "5": [
+      "D-press",
+      "D-calm",
+      "D-burn"
+    ],
+    "6": [
+      "D-crest",
+      "D-thin",
+      "D-sweep"
+    ],
+    "7": [
+      "D-no-guard",
+      "D-shield",
+      "D-refill"
+    ],
+    "8": [
+      "D-one",
+      "D-reserve",
+      "D-engine"
+    ],
+    "9": [
+      "D-burn",
+      "D-press",
+      "D-calm"
+    ],
+    "10": [
+      "D-open",
+      "D-engine-sweep",
+      "D-refill"
+    ]
+  }
+}
