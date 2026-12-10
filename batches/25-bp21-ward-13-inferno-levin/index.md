@@ -14,7 +14,7 @@
 
 使用原生录像，统计对手能力对守护教随从的单次命中。同次群伤按命中随从数计。战斗、减防和直接破坏有各自的留场结果。保留从开局到守护教自己第三、第四回合结束的窗口以及全局统计，核对首只 1 PP 随从是否活到三费、第三只守护是否到位，以及同种子的胜负变化。
 
-[骰子永火录像](inferno) · [非骰子永火录像](handless) · [雷维翁录像](levin) · [上一组侮蔑龙换卡](../24-bp21-ward-disdain/deck-tests/one-cost-13/index.md)
+[完整胜负与伤害统计](results.md) · [骰子永火录像](inferno) · [非骰子永火录像](handless) · [雷维翁录像](levin) · [人偶妖精录像](puppet) · [学院法录像](academy) · [上一组侮蔑龙换卡](../24-bp21-ward-disdain/deck-tests/one-cost-13/index.md)
 
 运行器及席位策略快照见 `training/`。从 GitHub 归档查历史胜负用 `report.mjs --counts-only`。原生伤害审计另需对应版本的工作区 `runtime.cjs`，以 `--runtime` 指定。
 
