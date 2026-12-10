@@ -1,0 +1,23 @@
+# 守护教对雷维翁皇 · 第 4 轮 · 双席训练 · 第 651–660 局
+
+双席分别按本席视野决策。本批采用五组洗牌种子，每组交换先后攻各打一局。
+
+[锁定配置](lock.json) · [校验明细](manifest.json) · [选手 1 复盘](review-player1.md) · [选手 2 复盘](review-player2.md) · [复练计划](plan.md)
+
+| 局 | 先攻 | 获胜 | 生命 P1 / P2 | 总回合 | 原生录像 | 分席日志 |
+|---:|---|---|---|---:|---|---|
+| 651 | 选手 1 | 选手 1 | 7 / -1 | 17 | [导入](replays/g0651.json) | [选手 1](logs/player1-g0651.txt) · [选手 2](logs/player2-g0651.txt) |
+| 652 | 选手 2 | 选手 1 | 3 / 0 | 14 | [导入](replays/g0652.json) | [选手 1](logs/player1-g0652.txt) · [选手 2](logs/player2-g0652.txt) |
+| 653 | 选手 1 | 选手 2 | -1 / 23 | 12 | [导入](replays/g0653.json) | [选手 1](logs/player1-g0653.txt) · [选手 2](logs/player2-g0653.txt) |
+| 654 | 选手 2 | 选手 2 | 0 / 18 | 13 | [导入](replays/g0654.json) | [选手 1](logs/player1-g0654.txt) · [选手 2](logs/player2-g0654.txt) |
+| 655 | 选手 1 | 选手 1 | 10 / 0 | 13 | [导入](replays/g0655.json) | [选手 1](logs/player1-g0655.txt) · [选手 2](logs/player2-g0655.txt) |
+| 656 | 选手 2 | 选手 1 | 18 / 0 | 14 | [导入](replays/g0656.json) | [选手 1](logs/player1-g0656.txt) · [选手 2](logs/player2-g0656.txt) |
+| 657 | 选手 1 | 选手 1 | 19 / -1 | 11 | [导入](replays/g0657.json) | [选手 1](logs/player1-g0657.txt) · [选手 2](logs/player2-g0657.txt) |
+| 658 | 选手 2 | 选手 1 | 23 / -2 | 14 | [导入](replays/g0658.json) | [选手 1](logs/player1-g0658.txt) · [选手 2](logs/player2-g0658.txt) |
+| 659 | 选手 1 | 选手 1 | 9 / -1 | 17 | [导入](replays/g0659.json) | [选手 1](logs/player1-g0659.txt) · [选手 2](logs/player2-g0659.txt) |
+| 660 | 选手 2 | 选手 2 | 0 / 12 | 17 | [导入](replays/g0660.json) | [选手 1](logs/player1-g0660.txt) · [选手 2](logs/player2-g0660.txt) |
+
+| 席位 | 胜–负–和 | 先攻胜–负–和 | 后攻胜–负–和 | 输入来源与次数 |
+|---|---|---|---|---|
+| 选手 1 | 7–3–0 | 4–1–0 | 3–2–0 | 强制结算 224、守护策略 576 |
+| 选手 2 | 3–7–0 | 2–3–0 | 1–4–0 | 席位规则 84、公平搜索 393、强制结算 216 |

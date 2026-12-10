@@ -1,0 +1,23 @@
+# 守护教对雷维翁皇 · 第 3 轮 · 中等验证 · 第 531–540 局
+
+对手使用桌面 Medium 预设，强度 1。双方仅使用本席可见信息。本批采用五组洗牌种子，每组交换先后攻各打一局。
+
+[锁定配置](lock.json) · [校验明细](manifest.json) · [选手 1 复盘](review-player1.md) · [选手 2 复盘](review-player2.md) · [复练计划](plan.md)
+
+| 局 | 先攻 | 获胜 | 生命 P1 / P2 | 总回合 | 原生录像 | 分席日志 |
+|---:|---|---|---|---:|---|---|
+| 531 | 选手 1 | 选手 1 | 22 / 0 | 13 | [导入](replays/g0531.json) | [选手 1](logs/player1-g0531.txt) · [选手 2](logs/player2-g0531.txt) |
+| 532 | 选手 2 | 选手 1 | 23 / -1 | 12 | [导入](replays/g0532.json) | [选手 1](logs/player1-g0532.txt) · [选手 2](logs/player2-g0532.txt) |
+| 533 | 选手 1 | 选手 2 | 0 / 16 | 12 | [导入](replays/g0533.json) | [选手 1](logs/player1-g0533.txt) · [选手 2](logs/player2-g0533.txt) |
+| 534 | 选手 2 | 选手 1 | 19 / 0 | 20 | [导入](replays/g0534.json) | [选手 1](logs/player1-g0534.txt) · [选手 2](logs/player2-g0534.txt) |
+| 535 | 选手 1 | 选手 1 | 19 / -1 | 17 | [导入](replays/g0535.json) | [选手 1](logs/player1-g0535.txt) · [选手 2](logs/player2-g0535.txt) |
+| 536 | 选手 2 | 选手 1 | 24 / 0 | 14 | [导入](replays/g0536.json) | [选手 1](logs/player1-g0536.txt) · [选手 2](logs/player2-g0536.txt) |
+| 537 | 选手 1 | 选手 1 | 20 / 0 | 13 | [导入](replays/g0537.json) | [选手 1](logs/player1-g0537.txt) · [选手 2](logs/player2-g0537.txt) |
+| 538 | 选手 2 | 选手 1 | 11 / -3 | 16 | [导入](replays/g0538.json) | [选手 1](logs/player1-g0538.txt) · [选手 2](logs/player2-g0538.txt) |
+| 539 | 选手 1 | 选手 2 | -8 / 12 | 18 | [导入](replays/g0539.json) | [选手 1](logs/player1-g0539.txt) · [选手 2](logs/player2-g0539.txt) |
+| 540 | 选手 2 | 选手 2 | 0 / 18 | 11 | [导入](replays/g0540.json) | [选手 1](logs/player1-g0540.txt) · [选手 2](logs/player2-g0540.txt) |
+
+| 席位 | 胜–负–和 | 先攻胜–负–和 | 后攻胜–负–和 | 输入来源与次数 |
+|---|---|---|---|---|
+| 选手 1 | 7–3–0 | 3–2–0 | 4–1–0 | 强制结算 225、守护策略 613 |
+| 选手 2 | 3–7–0 | 1–4–0 | 2–3–0 | 强制结算 223、中等人机 471 |
