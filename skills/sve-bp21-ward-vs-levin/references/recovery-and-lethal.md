@@ -20,6 +20,8 @@
 
 **有时应放掉第三只守护。** 新训第 602、642 局恢复前 **110** 次输入。我方 13 血、余 4 PP 和 1 SEP，场上只有团员；敌方横置 3/5 雷灭卿、十二雷维翁墓，下回合 7 PP。第 602 局用 2 PP 萨莉沙把它减到 2/4，花 1 PP 和 SEP 把团员超进化成 4/4，余 1 PP 下翼人，以团员单击清掉雷灭卿。第 642 局只普通进化且先用萨莉沙打脸，团员攻击后留下 2/1 雷灭卿，三道横置守护终被突破。若已经普通进化，从第 642 局前 **115** 次输入改为团员先撞、萨莉沙再补，局部重放能清场，保住团员和翼人以及 SEP。这时眼前能解除的连续攻击比维持三守护更紧迫。[第 602 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-04/agents/0601-0610/replays/g0602.json) · [第 642 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-04/agents/0641-0650/replays/g0642.json)
 
+**普通单体可以让对手先付交换成本。** 新训第 1607、1647 局恢复前 **53** 次输入。我方 19 血、0/4 PP，场上是 3/3 和两只 2/2 圣骑兵。敌方只有已用过入场能力的直立 4/3 杰诺。两只圣骑兵可以合攻清掉，结算会只剩一只守护。第 1647 局结束主阶段，选择把三只都横置。对方解掉 3/3，再用杰诺撞掉其中一只，下一己方回合仍有 19 血和一只 2/2，杰诺剩 1 血且已横置。第 1607 局主动两换一，下一己方回合 15 血、空场。两条线后续应手不同，这个例子用于判断眼前是否值得主动交两道防线。[第 1607 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-09/agents/1601-1610/replays/g1607.json) · [第 1647 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-09/agents/1641-1650/replays/g1647.json)
+
 ## 斩杀分段核算
 
 以下按我方随从可宣告攻击、敌方横置守护已处理、攻击能够结算计算。先给解守护的随从分配目标，再数剩余能打主战者的攻击。突进只提供对随从的攻击机会。对方随从有灵气或目标受限时，先核对破坏和减防能否合法选中，再考虑希萝群伤或战斗。

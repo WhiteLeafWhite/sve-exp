@@ -9,7 +9,7 @@ description: 指导用户在 SVE NEXT 驾驶 BP21 日版标准守护教 1GX79A�
 
 ## 1. 选先后手
 
-对雷维翁默认选**后攻**。开局有 3 EP，2 PP 能下团员再用 EP 进化，3 PP 能下 BP21-094 再用 EP 进化，可以更早用圣骑兵处理场面或启动纹章。先攻时把优势用在先做 1 费 2/2、抢先落 4 费破坏维尔伯特，以及更早把存活守护转为场攻。训练为先后攻平衡座位提供依据，直播仍要按实际牌手和局面调整。[选先后手和换牌](references/opening-and-curve.md)
+对雷维翁默认选**后攻**。开局有 3 EP，2 PP 能下团员再用 EP 进化，3 PP 能下 BP21-094 再用 EP 进化，可以更早用圣骑兵处理场面或启动纹章。先攻时把优势用在先做 1 费 2/2、抢先落 4 费破坏维尔伯特，以及更早把存活守护转为场攻。本次十轮中等验收的 500 对同种子先后攻对局中，仅后攻赢 86 对，仅先攻赢 68 对。[选先后手和换牌](references/opening-and-curve.md) · [十轮成绩](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/results.md)
 
 ## 2. 留牌分级
 
