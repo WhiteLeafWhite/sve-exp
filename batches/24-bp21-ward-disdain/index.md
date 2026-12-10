@@ -11,3 +11,5 @@
 重点检查觉醒前抢血、龙方公开自伤引擎、扫场血线、守护横置与补场。统计分开列出换策略的同轮对照，以及固定牌表的中等验收表现。每十局封存原生录像、分席日志和锁定配置。[对局 Skill](../../skills/sve-bp21-ward-vs-disdain/SKILL.md) · [侮蔑龙对局指南](matchup.md) · [训练成绩](results.md) · [十局批次索引](dragon/index.md) · [候选配置](training/proposals-dragon.json)
 
 在本仓库可直接运行 `python -X utf8 -B batches/24-bp21-ward-disdain/training/ten-round-report.py` 查看归档成绩，或运行同目录的 `policy-effects.py` 查看同种对照。运行器、归档器和策略脚本是工作区快照，启动新训练仍需工作区内的模拟器与批处理依赖。
+
+三张美里对照三张蛇神女祭司，补做了 200 局同种配对验收。[构筑微调记录](deck-tests/one-cost-13/index.md)
