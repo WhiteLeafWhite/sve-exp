@@ -94,11 +94,16 @@ export function auditDamage(replay, rt, engine = rt.createEngine({cards: rt.ALL_
 
     const events = game.act(input, by);
     const after = fieldAfterInput = findField(game);
+    const singleTargetSelections = new Map();
+    const exactReductions = new Map();
+    const playedFixedReductions = new Set(events
+      .filter(event => event.type === 'cardPlayed' && event.player === 1 && event.def === 'BP11-075')
+      .map(event => event.card));
     const newStatEffects = game.state.effects.filter(e => !existedEffects.has(e.id) && e.change.kind === 'stats');
     for (const effect of newStatEffects) {
       const target = field.get(effect.target);
       // The journal has no event locating a negative stat change within the input.
-      if (target && effect.change.defense !== 0) target.defense = null;
+      if (target && effect.change.defense !== 0 && !playedFixedReductions.has(effect.source)) target.defense = null;
     }
     for (const event of events) {
       if (event.type === 'turnStarted') {
@@ -107,10 +112,29 @@ export function auditDamage(replay, rt, engine = rt.createEngine({cards: rt.ALL_
           ownTurn: current.ownTurn + Number(event.player === 0)
         };
         turns.set(current.turn, current);
-      } else if (event.type === 'cardPlayed' && event.player === 0 && current.activePlayer === 0 &&
-        current.ownTurn === 1 && testedSet.has(event.def)) {
-        oneDrop.playedOnTurn1 = true;
-        pendingDrop.add(event.card);
+      } else if (event.type === 'cardsSelected' && event.player === 1 && event.cards.length === 1) {
+        const [id] = event.cards;
+        const target = field.get(id);
+        if (target) singleTargetSelections.set(event.source, {id, target: {...target}, at: current});
+      } else if (event.type === 'cardPlayed') {
+        if (event.player === 0 && current.activePlayer === 0 && current.ownTurn === 1 && testedSet.has(event.def)) {
+          oneDrop.playedOnTurn1 = true;
+          pendingDrop.add(event.card);
+        }
+        // BP11-075 has one required public target, no alternate cost/mode and no yield once
+        // its target is chosen. Join selection with the play event by resolution card ID:
+        // both occur in one input even when the engine auto-picks the only legal target.
+        // Its separate engage-from-graveyard ability does not emit cardPlayed.
+        if (playedFixedReductions.has(event.card)) {
+          const picked = singleTargetSelections.get(event.card);
+          if (picked) {
+            exactReductions.set(event.card, picked.id);
+            saveHit('defenseLoss', 2, {def: event.def, type: 'spell', basis: 'spellResolution'},
+              picked.at, picked.id, picked.target, after, index + 1);
+            const target = field.get(picked.id);
+            if (target && target.defense !== null) target.defense -= 2;
+          }
+        }
       } else if (event.type === 'cardsMoved') {
         for (const move of event.moves) {
           if (move.card && move.from?.zone === 'field' && move.from.player === 0) field.delete(move.card);
@@ -143,10 +167,11 @@ export function auditDamage(replay, rt, engine = rt.createEngine({cards: rt.ALL_
       }
     }
 
-    // The engine emits no negative stats event. Effects that leave the state within the same input
-    // (especially a lethal defense reduction) are invisible here. This is an observed lower bound.
+    // The engine emits no negative stats event. Other reductions that leave the state within
+    // this input are invisible here, so the general stats scan is an observed lower bound.
     for (const effect of newStatEffects) {
       if (effect.controller !== 1 || effect.change.defense >= 0) continue;
+      if (exactReductions.get(effect.source) === effect.target) continue;
       const target = after.get(effect.target);
       if (!target) continue;
       const source = sourceIds.get(effect.source);

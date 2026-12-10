@@ -17,3 +17,5 @@
 [骰子永火录像](inferno) · [非骰子永火录像](handless) · [雷维翁录像](levin) · [上一组侮蔑龙换卡](../24-bp21-ward-disdain/deck-tests/one-cost-13/index.md)
 
 运行器及席位策略快照见 `training/`。从 GitHub 归档查历史胜负用 `report.mjs --counts-only`。原生伤害审计另需对应版本的工作区 `runtime.cjs`，以 `--runtime` 指定。
+
+[一费守护对照录像节点](review.md)

@@ -217,17 +217,20 @@ function digestDamage(rows, select) {
 
 function example(row, hit) {
   return {path: row.path, game: row.game.game, turn: hit.turn, input: hit.input,
-    source: hit.source, amount: hit.amount, defenseBefore: hit.defenseBefore, survivedInput: hit.survivedInput};
+    source: hit.source, amount: hit.amount, defenseBefore: hit.defenseBefore,
+    survivedInput: hit.survivedInput, defenseAfterInput: hit.defenseAfterInput};
 }
 
 function examples(pairs) {
   let retained, lost, paired;
   for (const {misato, snake} of pairs) {
-    const qualifies = (hit, variant, defense, survived) => hit.targetDef === slots[variant] && hit.category === 'effect' &&
-      hit.amount === 2 && hit.defenseBefore === defense && hit.survivedInput === survived &&
+    const qualifies = (hit, variant, defense) => hit.targetDef === slots[variant] && hit.category === 'effect' &&
+      hit.amount === 2 && hit.defenseBefore === defense &&
       (hit.ownTurn < 3 || (hit.ownTurn === 3 && hit.activePlayer === 0));
-    const one = misato.audit?.hits.find(hit => qualifies(hit, 'misato', 2, false));
-    const two = snake.audit?.hits.find(hit => qualifies(hit, 'snake', 3, true));
+    const one = misato.audit?.hits.find(hit => qualifies(hit, 'misato', 2) &&
+      (!hit.survivedInput || (Number.isFinite(hit.defenseAfterInput) && hit.defenseAfterInput <= 0)));
+    const two = snake.audit?.hits.find(hit => qualifies(hit, 'snake', 3) &&
+      hit.survivedInput && hit.defenseAfterInput > 0);
     if (one) lost ??= example(misato, one);
     if (two) retained ??= example(snake, two);
     if (one?.source && one.source === two?.source) paired ??= [example(misato, one), example(snake, two)];
@@ -354,11 +357,15 @@ function damageLines(data, label, lines) {
   if (retained || lost) lines.push('');
   if (paired) {
     const [a, b] = paired;
-    lines.push(`- 同种子的两局都出现来自 ${a.source} 的早期 2 伤。美里版${replayPoint(a)}，蛇祭司版${replayPoint(b)}。`,
+    const outcome = a.survivedInput ? '降到零防' : '离场';
+    lines.push(`- 同种子的两局都出现来自 ${a.source} 的早期 2 伤。美里${outcome}，蛇祭司仍有 ${b.defenseAfterInput} 防。美里版${replayPoint(a)}，蛇祭司版${replayPoint(b)}。`,
       `  ${replayLink(a, '美里')} · ${replayLink(b, '蛇祭司')}`);
   } else {
     if (retained) lines.push(`- 蛇祭司以 3 防吃到 2 点能力伤害，该输入结束仍在场。${replayPoint(retained)}。 ${replayLink(retained, '蛇祭司')}`);
-    if (lost) lines.push(`- 美里以 2 防吃到 2 点能力伤害，该输入结束已离场。${replayPoint(lost)}。 ${replayLink(lost, '美里')}`);
+    if (lost) {
+      const outcome = lost.survivedInput ? '该输入结束已降至零防，随后离场' : '该输入结束已离场';
+      lines.push(`- 美里以 2 防吃到 2 点能力伤害，${outcome}。${replayPoint(lost)}。 ${replayLink(lost, '美里')}`);
+    }
   }
 }
 
@@ -401,7 +408,7 @@ function markdown(state) {
     '能力伤害按实际命中守护教随从的事件逐目标计数。一次全体效果伤到三个目标就记三次。单局可以贡献多次命中，因此用这些次数比较常见伤害档位，估计对局出现概率需以局为单位。',
     '前 3／4 回合截至守护教该回合结束，包含此前对手回合。存活到 3／4 费跟踪首回合实际出场的同一随从。',
     '对比表的每百局命中按前 4 回合能力伤害计算，合并两种构筑后除以局数。',
-    '减防只计从引擎状态中仍可观察的效果。同一次输入内出现并移除的减防效果可能漏计。');
+    'BP11-075 的减 2 防按原生录像的施放和目标精确统计，包含致死减防。其他减防按可观察的引擎效果计数，同一次输入内出现并移除的效果可能漏计。减防单列于表中。');
   lines.push(...overview(state));
   for (const data of Object.values(state.projects)) {
     const plannedGames = data.plannedRounds * gamesPerStage;
