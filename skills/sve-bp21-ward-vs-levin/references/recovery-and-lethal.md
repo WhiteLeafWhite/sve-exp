@@ -16,6 +16,10 @@
 
 新训第 12 和 52 局恢复前 **21** 次输入。守护教后攻、21 血、己方仅直立 2/2 翼战士，手里已有下回合可花 3 PP 加 EP 的维尔伯特。对方只有直立 2/2 玛姆 BP13-030。第 12 局横翼战士，玛姆进化到 3/3 后将其打掉。第 52 局选择直立，计算后承受 3 点打脸，下一回合保留翼战士的 2 点场攻。两局之后的线路也有差异。临场遇到高血、敌方单体、下一费有明确展开时，可以先算能承受多少，再决定要保哪只守护。[第 12 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-01/agents/0011-0020/replays/g0012.json) · [第 52 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-01/agents/0051-0060/replays/g0052.json)
 
+再看第 419 和 459 局的第 **137** 次输入后。己方 25 血，敌方 9 血，我方已有两只横置守护，还能横 2/2 美里。两条线都吃了两次尤里乌斯，原先加横美里的一线被对方随从打掉美里。留竖的一线随后承受 7 点攻击，从 19 到 12，保住的美里下一回合回打 2。结束阶段先把低血敌人的剩余生命也纳入计算。若公开伤害留有余量，下一回合用得上的攻击者可以留直立。梅姆有指定攻击时仍可选中直立随从，留竖是取舍。[第 419 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-03/agents/0411-0420/replays/g0419.json) · [第 459 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-03/agents/0451-0460/replays/g0459.json)
+
+**有时应放掉第三只守护。** 新训第 602、642 局恢复前 **110** 次输入。我方 13 血、余 4 PP 和 1 SEP，场上只有团员；敌方横置 3/5 雷灭卿、十二雷维翁墓，下回合 7 PP。第 602 局用 2 PP 萨莉沙把它减到 2/4，花 1 PP 和 SEP 把团员超进化成 4/4，余 1 PP 下翼人，以团员单击清掉雷灭卿。第 642 局只普通进化且先用萨莉沙打脸，团员攻击后留下 2/1 雷灭卿，三道横置守护终被突破。若已经普通进化，从第 642 局前 **115** 次输入改为团员先撞、萨莉沙再补，局部重放能清场，保住团员和翼人以及 SEP。这时眼前能解除的连续攻击比维持三守护更紧迫。[第 602 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-04/agents/0601-0610/replays/g0602.json) · [第 642 局录像](https://github.com/WhiteLeafWhite/sve-exp/blob/codex/bp21-ward/batches/23-bp21-ward-levin-guide/levin/cycle-04/agents/0641-0650/replays/g0642.json)
+
 ## 斩杀分段核算
 
 以下按我方随从可宣告攻击、敌方横置守护已处理、攻击能够结算计算。先给解守护的随从分配目标，再数剩余能打主战者的攻击。突进只提供对随从的攻击机会。对方随从有灵气或目标受限时，先核对破坏和减防能否合法选中，再考虑希萝群伤或战斗。
