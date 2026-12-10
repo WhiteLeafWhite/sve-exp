@@ -1,0 +1,577 @@
+{
+  "project": "dragon",
+  "cycle": 10,
+  "stage": "agents",
+  "segment": "1821-1830",
+  "seatBase": 0,
+  "firstGame": 1821,
+  "lastGame": 1830,
+  "stats": [
+    {
+      "wins": 7,
+      "losses": 3,
+      "draws": 0,
+      "firstWins": 3,
+      "secondWins": 4,
+      "counts": {
+        "ward-evaluator": 740,
+        "forced": 202
+      }
+    },
+    {
+      "wins": 3,
+      "losses": 7,
+      "draws": 0,
+      "firstWins": 1,
+      "secondWins": 2,
+      "counts": {
+        "fair-fallback": 606,
+        "forced": 221,
+        "agent-rule": 6
+      }
+    }
+  ],
+  "lockSHA256": "c9757a90122a6932572524c58d5637bb2f0c198208ed86313aac6daef4ecf38d",
+  "deckHashes": [
+    "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+    "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+  ],
+  "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+  "games": [
+    {
+      "game": 1821,
+      "first": 0,
+      "winner": 0,
+      "turn": 11,
+      "hp": [
+        21,
+        0
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:1",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:1:A",
+        "bp21-ward-disdain-v1-train-c10:1:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1821.json",
+      "id": "g1821",
+      "number": 1821,
+      "replaySHA256": "60d72aff5856e372dbae93653120fb7908b11260ab549e858b401d05eb3f1de1",
+      "counts": [
+        {
+          "ward-evaluator": 39,
+          "forced": 11
+        },
+        {
+          "fair-fallback": 18,
+          "forced": 15,
+          "agent-rule": 1
+        }
+      ],
+      "inputCount": 84,
+      "metrics": [
+        {
+          "attacks": 8,
+          "evolutions": 1,
+          "superTurn": null,
+          "redraw": true,
+          "quick": 0
+        },
+        {
+          "attacks": 1,
+          "evolutions": 2,
+          "superTurn": null,
+          "redraw": true,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1822,
+      "first": 1,
+      "winner": 0,
+      "turn": 18,
+      "hp": [
+        11,
+        0
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:1",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:1:A",
+        "bp21-ward-disdain-v1-train-c10:1:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1822.json",
+      "id": "g1822",
+      "number": 1822,
+      "replaySHA256": "40289f6ae738ae4bd417241c65f81ebc34f16dce68fad0e165ffc3e872287c5f",
+      "counts": [
+        {
+          "ward-evaluator": 85,
+          "forced": 23
+        },
+        {
+          "fair-fallback": 81,
+          "agent-rule": 1,
+          "forced": 21
+        }
+      ],
+      "inputCount": 211,
+      "metrics": [
+        {
+          "attacks": 11,
+          "evolutions": 4,
+          "superTurn": 12,
+          "redraw": true,
+          "quick": 0
+        },
+        {
+          "attacks": 6,
+          "evolutions": 2,
+          "superTurn": null,
+          "redraw": true,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1823,
+      "first": 0,
+      "winner": 0,
+      "turn": 13,
+      "hp": [
+        21,
+        0
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:2",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:2:A",
+        "bp21-ward-disdain-v1-train-c10:2:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1823.json",
+      "id": "g1823",
+      "number": 1823,
+      "replaySHA256": "ad1b5197a784893a46107797da869b1558df5af3ad1f6d6c476064959c900669",
+      "counts": [
+        {
+          "ward-evaluator": 55,
+          "forced": 14
+        },
+        {
+          "agent-rule": 1,
+          "forced": 20,
+          "fair-fallback": 34
+        }
+      ],
+      "inputCount": 124,
+      "metrics": [
+        {
+          "attacks": 9,
+          "evolutions": 2,
+          "superTurn": null,
+          "redraw": false,
+          "quick": 0
+        },
+        {
+          "attacks": 2,
+          "evolutions": 2,
+          "superTurn": null,
+          "redraw": false,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1824,
+      "first": 1,
+      "winner": 0,
+      "turn": 20,
+      "hp": [
+        18,
+        -1
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:2",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:2:A",
+        "bp21-ward-disdain-v1-train-c10:2:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1824.json",
+      "id": "g1824",
+      "number": 1824,
+      "replaySHA256": "e9ae0692f7ade231678ce3f8c00349ffe3757cc8bd163815be0889a63c6eab8d",
+      "counts": [
+        {
+          "ward-evaluator": 106,
+          "forced": 22
+        },
+        {
+          "fair-fallback": 81,
+          "forced": 27
+        }
+      ],
+      "inputCount": 236,
+      "metrics": [
+        {
+          "attacks": 12,
+          "evolutions": 6,
+          "superTurn": 12,
+          "redraw": false,
+          "quick": 0
+        },
+        {
+          "attacks": 4,
+          "evolutions": 3,
+          "superTurn": 13,
+          "redraw": false,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1825,
+      "first": 0,
+      "winner": 0,
+      "turn": 11,
+      "hp": [
+        22,
+        0
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:3",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:3:A",
+        "bp21-ward-disdain-v1-train-c10:3:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1825.json",
+      "id": "g1825",
+      "number": 1825,
+      "replaySHA256": "2489a3206107829d7cfc52d95e7b23484d50dfcb4f126377fb4e4beeefd6c07c",
+      "counts": [
+        {
+          "ward-evaluator": 41,
+          "forced": 11
+        },
+        {
+          "fair-fallback": 15,
+          "forced": 17
+        }
+      ],
+      "inputCount": 84,
+      "metrics": [
+        {
+          "attacks": 7,
+          "evolutions": 1,
+          "superTurn": null,
+          "redraw": true,
+          "quick": 0
+        },
+        {
+          "attacks": 1,
+          "evolutions": 1,
+          "superTurn": null,
+          "redraw": false,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1826,
+      "first": 1,
+      "winner": 0,
+      "turn": 12,
+      "hp": [
+        21,
+        -1
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:3",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:3:A",
+        "bp21-ward-disdain-v1-train-c10:3:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1826.json",
+      "id": "g1826",
+      "number": 1826,
+      "replaySHA256": "77c1af30d73848cfd698733d4a77d3d423f298a5c474179544c8c65760551a66",
+      "counts": [
+        {
+          "ward-evaluator": 55,
+          "forced": 12
+        },
+        {
+          "fair-fallback": 38,
+          "forced": 22
+        }
+      ],
+      "inputCount": 127,
+      "metrics": [
+        {
+          "attacks": 11,
+          "evolutions": 3,
+          "superTurn": 12,
+          "redraw": true,
+          "quick": 0
+        },
+        {
+          "attacks": 2,
+          "evolutions": 1,
+          "superTurn": null,
+          "redraw": true,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1827,
+      "first": 0,
+      "winner": 1,
+      "turn": 20,
+      "hp": [
+        -2,
+        14
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:4",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:4:A",
+        "bp21-ward-disdain-v1-train-c10:4:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1827.json",
+      "id": "g1827",
+      "number": 1827,
+      "replaySHA256": "0c567cbeac9b158a761e8d6391eb9c3fce9ce601ee6c3fbd4370b3993822c7bd",
+      "counts": [
+        {
+          "ward-evaluator": 86,
+          "forced": 28
+        },
+        {
+          "agent-rule": 2,
+          "forced": 21,
+          "fair-fallback": 76
+        }
+      ],
+      "inputCount": 213,
+      "metrics": [
+        {
+          "attacks": 8,
+          "evolutions": 5,
+          "superTurn": 13,
+          "redraw": false,
+          "quick": 0
+        },
+        {
+          "attacks": 10,
+          "evolutions": 5,
+          "superTurn": 16,
+          "redraw": false,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1828,
+      "first": 1,
+      "winner": 1,
+      "turn": 21,
+      "hp": [
+        -1,
+        19
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:4",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:4:A",
+        "bp21-ward-disdain-v1-train-c10:4:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1828.json",
+      "id": "g1828",
+      "number": 1828,
+      "replaySHA256": "6d50eebd2df6152f29a60dcb38ae3ab6b9aa88acc461280405da1d0ae30b5595",
+      "counts": [
+        {
+          "ward-evaluator": 88,
+          "forced": 30
+        },
+        {
+          "fair-fallback": 85,
+          "forced": 29
+        }
+      ],
+      "inputCount": 232,
+      "metrics": [
+        {
+          "attacks": 10,
+          "evolutions": 6,
+          "superTurn": 12,
+          "redraw": true,
+          "quick": 0
+        },
+        {
+          "attacks": 11,
+          "evolutions": 5,
+          "superTurn": 13,
+          "redraw": false,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1829,
+      "first": 0,
+      "winner": 1,
+      "turn": 18,
+      "hp": [
+        -2,
+        12
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:5",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:5:A",
+        "bp21-ward-disdain-v1-train-c10:5:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1829.json",
+      "id": "g1829",
+      "number": 1829,
+      "replaySHA256": "1d070492254c46aaaa899d04c353815a74ced7fc08db18461d8fa380154de8d8",
+      "counts": [
+        {
+          "ward-evaluator": 79,
+          "forced": 24
+        },
+        {
+          "fair-fallback": 85,
+          "forced": 19,
+          "agent-rule": 1
+        }
+      ],
+      "inputCount": 208,
+      "metrics": [
+        {
+          "attacks": 9,
+          "evolutions": 8,
+          "superTurn": 15,
+          "redraw": false,
+          "quick": 0
+        },
+        {
+          "attacks": 11,
+          "evolutions": 5,
+          "superTurn": null,
+          "redraw": false,
+          "quick": 0
+        }
+      ]
+    },
+    {
+      "game": 1830,
+      "first": 1,
+      "winner": 0,
+      "turn": 22,
+      "hp": [
+        26,
+        -1
+      ],
+      "policyHash": "320ca385982173e6589337b7aad54548f0f3b0fbc123fcf2d3ab4fc66a5b1ecf",
+      "policyBHash": "816743b20805e6644cd8d156d700f8ec421620fb46d569f465c902946677fcfa",
+      "deckHashes": [
+        "3328b233903fe7f66e0dbe398f8edc05510bebd9d19b671229ebc65c84b5a8e9",
+        "6ea30cdd5ab41af7f1cacec10bdd74cca5973ed2519da33e6d2c891dd5f529ab"
+      ],
+      "seed": "bp21-ward-disdain-v1-train-c10:5",
+      "botSeeds": [
+        "bp21-ward-disdain-v1-train-c10:5:A",
+        "bp21-ward-disdain-v1-train-c10:5:B"
+      ],
+      "opponentPreset": "medium-next-macro",
+      "replay": "replays/g1830.json",
+      "id": "g1830",
+      "number": 1830,
+      "replaySHA256": "4559450e861e449c5c054487ac796e01c40e5e599a259fa25e0dabe50bb2bc0a",
+      "counts": [
+        {
+          "ward-evaluator": 106,
+          "forced": 27
+        },
+        {
+          "fair-fallback": 93,
+          "forced": 30
+        }
+      ],
+      "inputCount": 256,
+      "metrics": [
+        {
+          "attacks": 12,
+          "evolutions": 6,
+          "superTurn": 12,
+          "redraw": false,
+          "quick": 0
+        },
+        {
+          "attacks": 8,
+          "evolutions": 5,
+          "superTurn": 19,
+          "redraw": false,
+          "quick": 0
+        }
+      ]
+    }
+  ]
+}
