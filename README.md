@@ -4,7 +4,7 @@
 
 ## BP21 守护教对雷维翁
 
-守护教 `1GX79A` 对雷维翁 `1Q4Z00`。陪练入口附两份可导入牌表、守护估分脚本和录像复评命令。对雷维翁以 L3 为当前推荐，内战与实验候选的结果见训练记录。[守护教 skill](skills/sve-bp21-ward-vs-levin/SKILL.md) · [批次、录像与复盘](batches/21-bp21-ward/index.md)
+守护教 `1GX79A` 对雷维翁 `1Q4Z00`。陪练入口详列先后攻、留牌分级、各费用节奏、雷维翁伤害门槛、逆风追回与斩杀，附牌表、估分和录像复评命令。[守护教 skill](skills/sve-bp21-ward-vs-levin/SKILL.md) · [十轮打法复训](batches/23-bp21-ward-levin-guide/index.md) · [历史录像与复盘](batches/21-bp21-ward/index.md)
 
 ## BP20 十套原表对困难财宝皇
 

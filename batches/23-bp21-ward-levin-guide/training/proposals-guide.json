@@ -1,0 +1,270 @@
+{
+  "2": [
+    {
+      "label": "G-open",
+      "reason": "只开极端起手规则，比较前两费完全无牌与 1、2、3 费齐全的决定。",
+      "settings": {
+        "opening": true
+      }
+    },
+    {
+      "label": "G-one",
+      "reason": "只优先先攻 1 费 2/2，有两种时优先美里，把疾驰翼人留到后续。",
+      "settings": {
+        "tactics": {
+          "oneDrop": true
+        }
+      }
+    },
+    {
+      "label": "G-open-one",
+      "reason": "同时试极端起手和先攻一费 2/2，核对两项是否互相影响。",
+      "settings": {
+        "opening": true,
+        "tactics": {
+          "oneDrop": true
+        }
+      }
+    }
+  ],
+  "3": [
+    {
+      "label": "G-shield",
+      "reason": "提高低血有第二道守护的收益和无守护的代价。",
+      "settings": {
+        "weights": {
+          "shield": 1.2,
+          "exposed": -0.9
+        }
+      }
+    },
+    {
+      "label": "G-no-guard",
+      "reason": "在 L3 估分上关闭额外横置规则，拆开守护规则与压血估分的影响。",
+      "settings": {
+        "tactics": {
+          "guard": false
+        }
+      }
+    },
+    {
+      "label": "G-three-wards",
+      "reason": "提高第三体守护与三守护破坏发动的价值。",
+      "settings": {
+        "weights": {
+          "thirdWard": 1,
+          "destroyEngine": 0.85
+        }
+      }
+    }
+  ],
+  "4": [
+    {
+      "label": "G-archer",
+      "reason": "提高四至五雷维翁墓时对场上弓手的重视。",
+      "settings": {
+        "weights": {
+          "archer": -1.4
+        }
+      }
+    },
+    {
+      "label": "G-three-wards",
+      "reason": "提高第三体守护与三守护破坏发动的价值。",
+      "settings": {
+        "weights": {
+          "thirdWard": 1,
+          "destroyEngine": 0.85
+        }
+      }
+    },
+    {
+      "label": "G-crest",
+      "reason": "提高可启动纹章和三至五守护的价值。",
+      "settings": {
+        "weights": {
+          "liveCrest": 0.8,
+          "thirdWard": 0.85
+        }
+      }
+    }
+  ],
+  "5": [
+    {
+      "label": "G-reserve",
+      "reason": "提高三守护后保留下一波展开的价值。",
+      "settings": {
+        "weights": {
+          "reserve": 0.55
+        }
+      }
+    },
+    {
+      "label": "G-refill",
+      "reason": "提高超进化点补充及墓场有合法复活目标的价值。",
+      "settings": {
+        "weights": {
+          "refill": 0.7,
+          "reanimate": 0.65
+        }
+      }
+    },
+    {
+      "label": "G-three-wards",
+      "reason": "提高第三体守护与三守护破坏发动的价值。",
+      "settings": {
+        "weights": {
+          "thirdWard": 1,
+          "destroyEngine": 0.85
+        }
+      }
+    }
+  ],
+  "6": [
+    {
+      "label": "G-damage",
+      "reason": "只提高对主战者的压血权重，检验提前抢伤害的代价。",
+      "settings": {
+        "weights": {
+          "pressure": 0.25
+        }
+      }
+    },
+    {
+      "label": "G-calm",
+      "reason": "只降低主战者压血权重，观察主动交换与拖慢斩杀的权衡。",
+      "settings": {
+        "weights": {
+          "pressure": -0.18
+        }
+      }
+    },
+    {
+      "label": "G-burn",
+      "reason": "提高大维尔伯特在场时守护离场直伤的价值。",
+      "settings": {
+        "weights": {
+          "deathBurn": 0.95
+        }
+      }
+    }
+  ],
+  "7": [
+    {
+      "label": "G-albert",
+      "reason": "仅启用三守护维尔伯特直接处理已进化高攻雷灭卿的规则。",
+      "settings": {
+        "tactics": {
+          "albert": true
+        }
+      }
+    },
+    {
+      "label": "G-archer",
+      "reason": "提高四至五雷维翁墓时对场上弓手的重视。",
+      "settings": {
+        "weights": {
+          "archer": -1.4
+        }
+      }
+    },
+    {
+      "label": "G-shield",
+      "reason": "提高低血有第二道守护的收益和无守护的代价。",
+      "settings": {
+        "weights": {
+          "shield": 1.2,
+          "exposed": -0.9
+        }
+      }
+    }
+  ],
+  "8": [
+    {
+      "label": "G-one",
+      "reason": "只优先先攻 1 费 2/2，有两种时优先美里，把疾驰翼人留到后续。",
+      "settings": {
+        "tactics": {
+          "oneDrop": true
+        }
+      }
+    },
+    {
+      "label": "G-reserve",
+      "reason": "提高三守护后保留下一波展开的价值。",
+      "settings": {
+        "weights": {
+          "reserve": 0.55
+        }
+      }
+    },
+    {
+      "label": "G-crest",
+      "reason": "提高可启动纹章和三至五守护的价值。",
+      "settings": {
+        "weights": {
+          "liveCrest": 0.8,
+          "thirdWard": 0.85
+        }
+      }
+    }
+  ],
+  "9": [
+    {
+      "label": "G-burn",
+      "reason": "提高大维尔伯特在场时守护离场直伤的价值。",
+      "settings": {
+        "weights": {
+          "deathBurn": 0.95
+        }
+      }
+    },
+    {
+      "label": "G-calm",
+      "reason": "只降低主战者压血权重，观察主动交换与拖慢斩杀的权衡。",
+      "settings": {
+        "weights": {
+          "pressure": -0.18
+        }
+      }
+    },
+    {
+      "label": "G-albert",
+      "reason": "仅启用三守护维尔伯特直接处理已进化高攻雷灭卿的规则。",
+      "settings": {
+        "tactics": {
+          "albert": true
+        }
+      }
+    }
+  ],
+  "10": [
+    {
+      "label": "G-open",
+      "reason": "只开极端起手规则，比较前两费完全无牌与 1、2、3 费齐全的决定。",
+      "settings": {
+        "opening": true
+      }
+    },
+    {
+      "label": "G-three-wards",
+      "reason": "提高第三体守护与三守护破坏发动的价值。",
+      "settings": {
+        "weights": {
+          "thirdWard": 1,
+          "destroyEngine": 0.85
+        }
+      }
+    },
+    {
+      "label": "G-shield",
+      "reason": "提高低血有第二道守护的收益和无守护的代价。",
+      "settings": {
+        "weights": {
+          "shield": 1.2,
+          "exposed": -0.9
+        }
+      }
+    }
+  ]
+}
