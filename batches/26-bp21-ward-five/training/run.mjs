@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import rt from './runtime.cjs';
@@ -215,6 +215,28 @@ async function play(lock, ordinal, resume = null, until = () => false) {
   return game.result;
 }
 
+function waveWorkers(locks, fallback) {
+  const project = locks[0].project;
+  const output = join(here, 'ward-five', 'output');
+  if (!locks.every(lock => {
+    const path = relative(output, lock.folder);
+    return lock.project === project && path && !isAbsolute(path) && path.split(sep)[0] !== '..';
+  })) return fallback;
+
+  const file = join(here, 'ward-five', 'worker-limits.json');
+  try {
+    const limits = read(file);
+    if (!limits || typeof limits !== 'object' || Array.isArray(limits)) throw Error('Expected a project-to-worker-count object');
+    if (!Object.hasOwn(limits, project)) return fallback;
+    const count = limits[project];
+    if (Number.isInteger(count) && count >= 1 && count <= 24) return count;
+    throw Error(`Expected an integer from 1 to 24 for ${project}`);
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.warn(`Ignoring ${file}: ${error.message}. Using ${fallback} workers.`);
+    return fallback;
+  }
+}
+
 async function runJobs(locks, workers) {
   assert(Number.isInteger(workers) && workers>0, 'Worker count must be positive');
   const pending=locks.map(lock=>Array.from({length:lock.last-lock.first+1},(_,i)=>i+lock.first)
@@ -263,7 +285,7 @@ if (!isMainThread) {
     assert(args.length>0);
     const locks=args.map(path=>lockBatch(resolve(path)));
     assert(locks.every(item=>['medium','agents'].includes(item.stage)), 'Waves are for locked automatic batches only');
-    await runJobs(locks,Number(configPath));
+    await runJobs(locks,waveWorkers(locks,Number(configPath)));
   } else if (command === 'batch' || command === 'live-batch') {
     await runJobs([lock],Number(args[0] ?? 8));
   } else {
