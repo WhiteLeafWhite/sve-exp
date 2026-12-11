@@ -14,6 +14,6 @@
 
 对练由守护教估分搜索和固定对手席位策略自动运行，动作选择使用本席可见信息。原生中等为 `medium-next-macro`、强度 1。模拟器版本为 SVE NEXT `664335902db628e5ca017f9895ae81755c047667`，BP21 卡池、日版 `10_26_JPN`。十局一批，锁定文件记录种子和配置，录像保留完整原生动作，双方各有独立日志。
 
-[逐轮统计](results.md) · [训练源码](training) · [上一次一费守护对照](../25-bp21-ward-13-inferno-levin/index.md)
+[逐轮统计](results.md) · [五组打法复盘](review.md) · [训练源码](training) · [上一次一费守护对照](../25-bp21-ward-13-inferno-levin/index.md)
 
 从归档重算成绩 `node training/report-five.mjs .`。全部对局到齐后，可以加 `--require-complete --verify-replays` 检查数量、配对、冻结设置、原生录像和分席日志。
