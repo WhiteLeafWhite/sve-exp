@@ -1,0 +1,404 @@
+{
+  "baseline": {
+    "label": "F0",
+    "reason": "沿用已配对验证的三蛇祭司估分和守护横置，按项目固定对手。",
+    "settings": {
+      "weights": {
+        "pressure": 0.08
+      },
+      "opening": false,
+      "tactics": {
+        "oneDrop": false,
+        "guard": true,
+        "albert": false
+      }
+    }
+  },
+  "variants": {
+    "curve": {
+      "reason": "极端起手采用可明确落费的换牌规则。",
+      "settings": {
+        "opening": true
+      }
+    },
+    "snake-first": {
+      "reason": "先攻一费优先蛇祭司，手中翼人留作后续疾驰。",
+      "settings": {
+        "tactics": {
+          "oneDrop": true
+        }
+      }
+    },
+    "shield": {
+      "reason": "提高低血时第二道可拦攻击的守护价值。",
+      "settings": {
+        "weights": {
+          "shield": 1.15,
+          "exposed": -0.85
+        }
+      }
+    },
+    "guard-off": {
+      "reason": "关闭额外横置守护，比较保住后续攻击和避免额外承伤。",
+      "settings": {
+        "tactics": {
+          "guard": false
+        }
+      }
+    },
+    "reserve": {
+      "reason": "提高已经三守护时再留一张补场手段的估值。",
+      "settings": {
+        "weights": {
+          "reserve": 0.55
+        }
+      }
+    },
+    "refill": {
+      "reason": "提高进化资源和可见墓场复活补场的估值。",
+      "settings": {
+        "weights": {
+          "refill": 0.7,
+          "reanimate": 0.65
+        }
+      }
+    },
+    "thin": {
+      "reason": "降低第三只守护和破坏就绪的场面分，比较少铺一体。",
+      "settings": {
+        "weights": {
+          "thirdWard": 0.25,
+          "destroyEngine": 0.35
+        }
+      }
+    },
+    "tempo": {
+      "reason": "提高当回合压低对方主战者生命的价值。",
+      "settings": {
+        "weights": {
+          "pressure": 0.25
+        }
+      }
+    },
+    "trade": {
+      "reason": "降低抢脸权重，观察处理留场引擎及交换。",
+      "settings": {
+        "weights": {
+          "pressure": -0.15
+        }
+      }
+    },
+    "crest": {
+      "reason": "同时估计可用纹章和第三只守护，比较提前站住门槛。",
+      "settings": {
+        "weights": {
+          "liveCrest": 0.8,
+          "thirdWard": 0.85
+        }
+      }
+    },
+    "destroy": {
+      "reason": "提高本方光灿维尔伯特有三守护时的有效破坏估值。",
+      "settings": {
+        "weights": {
+          "destroyEngine": 1.0
+        }
+      }
+    },
+    "burn": {
+      "reason": "提高尊荣骑士留场时的守护进墓直伤估值。",
+      "settings": {
+        "weights": {
+          "deathBurn": 0.95
+        }
+      }
+    },
+    "engine": {
+      "reason": "优先拆对方场上公开的长期收益来源。",
+      "settings": {
+        "weights": {
+          "publicEngine": -0.75
+        }
+      }
+    },
+    "sweep": {
+      "reason": "惩罚自身会被公开单次扫场清除的守护。",
+      "settings": {
+        "weights": {
+          "publicSweep": -0.4
+        }
+      }
+    },
+    "engine-sweep": {
+      "reason": "同时计对方公开引擎和可见扫场暴露。",
+      "settings": {
+        "weights": {
+          "publicEngine": -0.75,
+          "publicSweep": -0.4
+        }
+      }
+    }
+  },
+  "rounds": {
+    "inferno": {
+      "1": [
+        "curve",
+        "snake-first",
+        "shield"
+      ],
+      "2": [
+        "engine",
+        "sweep",
+        "engine-sweep"
+      ],
+      "3": [
+        "tempo",
+        "trade",
+        "guard-off"
+      ],
+      "4": [
+        "reserve",
+        "refill",
+        "thin"
+      ],
+      "5": [
+        "shield",
+        "engine",
+        "crest"
+      ],
+      "6": [
+        "tempo",
+        "burn",
+        "sweep"
+      ],
+      "7": [
+        "snake-first",
+        "curve",
+        "reserve"
+      ],
+      "8": [
+        "guard-off",
+        "trade",
+        "refill"
+      ],
+      "9": [
+        "engine",
+        "engine-sweep",
+        "destroy"
+      ],
+      "10": [
+        "shield",
+        "sweep",
+        "crest"
+      ]
+    },
+    "handless": {
+      "1": [
+        "curve",
+        "snake-first",
+        "reserve"
+      ],
+      "2": [
+        "shield",
+        "guard-off",
+        "trade"
+      ],
+      "3": [
+        "sweep",
+        "engine",
+        "engine-sweep"
+      ],
+      "4": [
+        "thin",
+        "refill",
+        "reserve"
+      ],
+      "5": [
+        "tempo",
+        "trade",
+        "burn"
+      ],
+      "6": [
+        "sweep",
+        "refill",
+        "destroy"
+      ],
+      "7": [
+        "snake-first",
+        "crest",
+        "curve"
+      ],
+      "8": [
+        "shield",
+        "engine",
+        "reserve"
+      ],
+      "9": [
+        "thin",
+        "engine-sweep",
+        "tempo"
+      ],
+      "10": [
+        "guard-off",
+        "crest",
+        "burn"
+      ]
+    },
+    "puppet": {
+      "1": [
+        "shield",
+        "guard-off",
+        "engine"
+      ],
+      "2": [
+        "curve",
+        "snake-first",
+        "trade"
+      ],
+      "3": [
+        "refill",
+        "reserve",
+        "thin"
+      ],
+      "4": [
+        "tempo",
+        "trade",
+        "burn"
+      ],
+      "5": [
+        "engine",
+        "destroy",
+        "guard-off"
+      ],
+      "6": [
+        "shield",
+        "crest",
+        "refill"
+      ],
+      "7": [
+        "curve",
+        "engine",
+        "reserve"
+      ],
+      "8": [
+        "thin",
+        "tempo",
+        "destroy"
+      ],
+      "9": [
+        "shield",
+        "guard-off",
+        "snake-first"
+      ],
+      "10": [
+        "crest",
+        "refill",
+        "burn"
+      ]
+    },
+    "academy": {
+      "1": [
+        "engine",
+        "sweep",
+        "engine-sweep"
+      ],
+      "2": [
+        "curve",
+        "snake-first",
+        "reserve"
+      ],
+      "3": [
+        "tempo",
+        "trade",
+        "guard-off"
+      ],
+      "4": [
+        "thin",
+        "refill",
+        "sweep"
+      ],
+      "5": [
+        "engine",
+        "destroy",
+        "crest"
+      ],
+      "6": [
+        "tempo",
+        "burn",
+        "shield"
+      ],
+      "7": [
+        "snake-first",
+        "curve",
+        "engine-sweep"
+      ],
+      "8": [
+        "thin",
+        "refill",
+        "reserve"
+      ],
+      "9": [
+        "sweep",
+        "tempo",
+        "trade"
+      ],
+      "10": [
+        "shield",
+        "engine",
+        "crest"
+      ]
+    },
+    "mirror": {
+      "1": [
+        "crest",
+        "destroy",
+        "burn"
+      ],
+      "2": [
+        "curve",
+        "snake-first",
+        "shield"
+      ],
+      "3": [
+        "engine",
+        "sweep",
+        "engine-sweep"
+      ],
+      "4": [
+        "tempo",
+        "trade",
+        "guard-off"
+      ],
+      "5": [
+        "reserve",
+        "thin",
+        "refill"
+      ],
+      "6": [
+        "burn",
+        "engine",
+        "destroy"
+      ],
+      "7": [
+        "crest",
+        "sweep",
+        "shield"
+      ],
+      "8": [
+        "snake-first",
+        "refill",
+        "curve"
+      ],
+      "9": [
+        "burn",
+        "trade",
+        "guard-off"
+      ],
+      "10": [
+        "engine-sweep",
+        "destroy",
+        "reserve"
+      ]
+    }
+  }
+}
