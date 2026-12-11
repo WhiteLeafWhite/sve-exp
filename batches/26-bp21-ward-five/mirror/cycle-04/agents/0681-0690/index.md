@@ -1,0 +1,23 @@
+# 守护教内战 · 第 4 轮 · 双席训练 · 第 681–690 局
+
+双席分别按本席视野决策。本批采用五组洗牌种子，每组交换先后攻各打一局。
+
+[锁定配置](lock.json) · [校验明细](manifest.json) · [选手 1 复盘](review-player1.md) · [选手 2 复盘](review-player2.md) · [复练计划](plan.md)
+
+| 局 | 先攻 | 获胜 | 生命 P1 / P2 | 总回合 | 原生录像 | 分席日志 |
+|---:|---|---|---|---:|---|---|
+| 681 | 选手 1 | 选手 2 | -1 / 25 | 14 | [导入](replays/g0681.json) | [选手 1](logs/player1-g0681.txt) · [选手 2](logs/player2-g0681.txt) |
+| 682 | 选手 2 | 选手 1 | 3 / -4 | 22 | [导入](replays/g0682.json) | [选手 1](logs/player1-g0682.txt) · [选手 2](logs/player2-g0682.txt) |
+| 683 | 选手 1 | 选手 1 | 9 / -1 | 21 | [导入](replays/g0683.json) | [选手 1](logs/player1-g0683.txt) · [选手 2](logs/player2-g0683.txt) |
+| 684 | 选手 2 | 选手 2 | -1 / 24 | 15 | [导入](replays/g0684.json) | [选手 1](logs/player1-g0684.txt) · [选手 2](logs/player2-g0684.txt) |
+| 685 | 选手 1 | 选手 2 | -1 / 21 | 16 | [导入](replays/g0685.json) | [选手 1](logs/player1-g0685.txt) · [选手 2](logs/player2-g0685.txt) |
+| 686 | 选手 2 | 选手 1 | 8 / -1 | 22 | [导入](replays/g0686.json) | [选手 1](logs/player1-g0686.txt) · [选手 2](logs/player2-g0686.txt) |
+| 687 | 选手 1 | 选手 2 | -1 / 12 | 20 | [导入](replays/g0687.json) | [选手 1](logs/player1-g0687.txt) · [选手 2](logs/player2-g0687.txt) |
+| 688 | 选手 2 | 选手 2 | 0 / 20 | 13 | [导入](replays/g0688.json) | [选手 1](logs/player1-g0688.txt) · [选手 2](logs/player2-g0688.txt) |
+| 689 | 选手 1 | 选手 2 | -2 / 14 | 20 | [导入](replays/g0689.json) | [选手 1](logs/player1-g0689.txt) · [选手 2](logs/player2-g0689.txt) |
+| 690 | 选手 2 | 选手 2 | -1 / 14 | 19 | [导入](replays/g0690.json) | [选手 1](logs/player1-g0690.txt) · [选手 2](logs/player2-g0690.txt) |
+
+| 席位 | 胜–负–和 | 先攻胜–负–和 | 后攻胜–负–和 | 输入来源与次数 |
+|---|---|---|---|---|
+| 选手 1 | 3–7–0 | 1–4–0 | 2–3–0 | 强制结算 305、守护策略 889 |
+| 选手 2 | 7–3–0 | 3–2–0 | 4–1–0 | 席位规则 67、公平搜索 878、强制结算 297 |
