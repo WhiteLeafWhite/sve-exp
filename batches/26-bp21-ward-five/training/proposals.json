@@ -101,7 +101,7 @@
       "reason": "提高本方光灿维尔伯特有三守护时的有效破坏估值。",
       "settings": {
         "weights": {
-          "destroyEngine": 1.0
+          "destroyEngine": 1
         }
       }
     },
@@ -135,6 +135,29 @@
         "weights": {
           "publicEngine": -0.75,
           "publicSweep": -0.4
+        }
+      }
+    },
+    "plain": {
+      "reason": "守护权重全置零、关闭额外横置，复核内战中额外估分是否让守护交换吃亏。",
+      "settings": {
+        "weights": {
+          "pressure": 0,
+          "thirdWard": 0,
+          "deathBurn": 0,
+          "destroyEngine": 0,
+          "liveCrest": 0,
+          "refill": 0,
+          "reanimate": 0,
+          "shield": 0,
+          "exposed": 0,
+          "archer": 0,
+          "publicEngine": 0,
+          "publicSweep": 0,
+          "reserve": 0
+        },
+        "tactics": {
+          "guard": false
         }
       }
     }
@@ -365,7 +388,7 @@
         "engine-sweep"
       ],
       "4": [
-        "tempo",
+        "plain",
         "trade",
         "guard-off"
       ],
@@ -381,7 +404,7 @@
       ],
       "7": [
         "crest",
-        "sweep",
+        "plain",
         "shield"
       ],
       "8": [
@@ -397,7 +420,7 @@
       "10": [
         "engine-sweep",
         "destroy",
-        "reserve"
+        "plain"
       ]
     }
   }
