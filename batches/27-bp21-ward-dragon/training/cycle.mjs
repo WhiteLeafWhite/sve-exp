@@ -14,7 +14,14 @@ const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const save=(f,v,locked=true)=>{
  const str=JSON.stringify(v,null,2)+'\n';
  if(locked&&fs.existsSync(f)){assert.equal(fs.readFileSync(f,'utf8'),str,f);return}
- fs.mkdirSync(dirname(f),{recursive:true});fs.writeFileSync(f+'.tmp',str);fs.renameSync(f+'.tmp',f);
+ fs.mkdirSync(dirname(f),{recursive:true});fs.writeFileSync(f+'.tmp',str);
+ for(let attempt=0;;attempt++){
+  try{fs.renameSync(f+'.tmp',f);break}
+  catch(e){
+   if(!['EPERM','EBUSY','EACCES'].includes(e.code)||attempt>=60)throw e;
+   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,50+attempt*5);
+  }
+ }
 };
 const freeze=name=>{
  const h=hash(p(name)),file=p('frozen',h+'.mjs');fs.mkdirSync(dirname(file),{recursive:true});
