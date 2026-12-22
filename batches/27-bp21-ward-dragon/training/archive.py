@@ -3,7 +3,7 @@ import hashlib, gzip, json, io, csv, zipfile, shutil, subprocess, sys, datetime,
 D=Path(__file__).resolve().parent
 REPO=D.parents[3]/'.tools'/'sve-exp-publish'
 BATCH='batches/27-bp21-ward-dragon'
-PUB=REPO/BATCH
+PUB=D/'reports'
 def obj(p):
  return json.loads(p.read_text('utf-8-sig'))
 def gz(p):
@@ -51,12 +51,12 @@ def review(round,phase):
  assert len(src)==100
  notes=[obj(f/'reviews'/f'{phase}-{i:02}.json')for i in range(1,11)]
  gs=[]
- lines=['# 第 '+str(round)+' 轮 · '+('双席' if phase=='agents' else '原生 Hard'),'']
+ lines=['# 第 '+str(round)+' 轮 · '+('双席' if phase=='agents' else '原生人机'),'']
  stage=obj(f/'agents.json')
  lines+=['守护教采用'+stage['a'].rstrip('。')+'。','']
  if phase=='agents':
   lines+=['本轮配对试验为 '+stage['b'][stage['trial']],'']
- else: lines+=['Hard 可以看隐藏信息。全程使用原生困难预设，龙席策略不参与这 100 场。','']
+ else: lines+=['人机基于本席可见信息决策，龙席策略不参与这 100 场。','']
  base=loc+'/'+phase
  data=io.BytesIO()
  statshead=['局','先手','胜者','总回合','守护教终局血','龙终局血','守护方案','龙方案','中看牌','中实取','中当回合减费出','中单卡最高','大命中','大打脸伤害','大解场伤害','大单卡最高','旧手来源次数','旧场来源次数','旧EX来源次数','墓地来源次数','新抽翻来源次数','双方的洗牌标识']
@@ -69,8 +69,8 @@ def review(round,phase):
    assert g['winner']==rep['info']['result']['winner'] and g['turn']==rep['info']['turn']
    assert g['policyA']==stage['policyA'] and g['sa']==stage['sa']
    assert len(raw['trace'])==len(rep['inputs'])==sum(sum(x.values())for x in count)
-   if phase=='hard':
-    assert rep['options']['controllers'][1]=='hard' and count[1]['bot'] and not count[1]['rule'] and g['policyB'] is None and g['seed']==f'ward-1222-hard:{(i+1)//2}'
+   if phase=='bot':
+    assert rep['options']['controllers'][1]=='medium' and count[1]['bot'] and not count[1]['rule'] and g['policyB'] is None and g['seed']==f'ward-1222-bot-block{(round-1)//20+1}:{(i+1)//2}'
    else:
     assert g['policyB']==stage['policyB'] and g['sb']==stage['active'][(i-1)//10] and rep['options']['controllers'][1]=='medium'
     if 21<=i<=40:assert rep['training']['botSeeds']==gs[i-21]['bots'] and g['first']==gs[i-21]['first']
@@ -83,7 +83,7 @@ def review(round,phase):
    m,b=g['metrics']['mid'],g['metrics']['big']
    counts=collections.Counter()
    for k in ('mid','big'):counts.update(g['sources'][k]['origins'])
-   csvrows.append([i,['教','龙'][g['first']],{0:'教',1:'龙',None:'和'}[g['winner']],g['turn'],*g['hp'],g['sa'],g['sb'] if phase=='agents' else 'Hard',m['looks'],m['takes'],m['discountPlays'],m['maxSameCardLooks'],b['hits'],b['faceDamage'],b['boardDamage'],b['maxSameCardHits'],counts['heldHand'],counts['heldField'],counts['heldEX'],counts['grave']+counts['graveAbility'],counts['draw']+counts['reveal'],g['seed']])
+   csvrows.append([i,['教','龙'][g['first']],{0:'教',1:'龙',None:'和'}[g['winner']],g['turn'],*g['hp'],g['sa'],g['sb'] if phase=='agents' else '人机',m['looks'],m['takes'],m['discountPlays'],m['maxSameCardLooks'],b['hits'],b['faceDamage'],b['boardDamage'],b['maxSameCardHits'],counts['heldHand'],counts['heldField'],counts['heldEX'],counts['grave']+counts['graveAbility'],counts['draw']+counts['reveal'],g['seed']])
   addfile(z,'reviews.json',compact(notes))
   addfile(z,'plan.json',compact(stage))
   addfile(z,'games.csv',csvfile(csvrows))
@@ -92,14 +92,14 @@ def review(round,phase):
  (PUB/(base+'.zip')).write_bytes(data.getvalue())
  lines+=['[100 场原生录像、决策日志、每十局复盘](%s.zip) · [逐局表](%s.csv)'%(phase,phase),'',explain(),'',*table()]
  parts=[gs[:20],gs[20:40],gs[40:]] if phase=='agents' else [gs]
- labels=['旧版配对','新版配对','随后加练'] if phase=='agents' else ['Hard']
+ labels=['旧版配对','新版配对','随后加练'] if phase=='agents' else ['人机']
  lines.extend(row(k,rating(xs)) for k,xs in zip(labels,parts))
  lines+=['','## 每十局复盘','']
  for j,note in enumerate(notes):
   batch=gs[10*j:10*j+10]
   s=rating(batch)
   assert note['stats']['wins']==s['w'] and note['stats']['bigMulti']==s['bm'] and note['stats']['midMulti']==s['mm']
-  style='B'+str(note['sb']) if phase=='agents' else 'Hard'
+  style='B'+str(note['sb']) if phase=='agents' else '人机'
   lines+=[f"**{10*j+1}–{10*j+10} 局 · {style}**　教 {s['w']} 胜，龙 {s['win']} 胜。中连 {s['mm']} 局，大连 {s['bm']} 局。中五妹看 {s['ml']} 次，减费打出 {s['me']} 张，大五妹对主战者造成 {s['bf']} 点。"+note['aNote']+note['bNote'],'']
   if phase=='agents' and j<9:lines+=['下一批 B'+str(stage['active'][j+1])+'，'+stage['b'][stage['active'][j+1]],'']
  lines+=['## 同一张五妹单回合的最高纪录','']
@@ -117,7 +117,7 @@ def review(round,phase):
   picks.append([peak,g['game'],t['dragonTurn'],t['prefix'],desc])
  save(base+'.md','\n'.join(lines))
  save(loc+'/plan.json',compact(stage))
- if phase=='hard':save(loc+'/hard-result.json',compact(obj(f/'summary.json')))
+ if phase=='bot':save(loc+'/bot-result.json',compact(obj(f/'summary.json')))
  for h in (stage['policyA'],stage['policyB']):
   path=D/'frozen'/(h+'.mjs')
   assert sha(path)==h
@@ -132,22 +132,22 @@ def main():
  for f,h in obj(D/'manifest.json')['hashes'].items():
   assert sha(D/f)==h
  stages=[]
- for r in range(1,21):
+ for r in range(1,101):
   folder=D/'results'/f'{r:02}'
   if not (folder/'agents.json').exists(): break
   stages.append((r,'agents'))
   if not (folder/'summary.json').exists():break
-  stages.append((r,'hard'))
+  stages.append((r,'bot'))
  assert stages
  todo=[f'{r:02}/{s}'for r,s in stages if not (D/'results'/f'{r:02}'/(s+'-sources.json.gz')).exists()]
  if todo:subprocess.run(['node',str(D/'attribute.mjs'),*todo],check=True)
- group={'原龙方配对':[],'专项龙方配对':[],'专项后续加练':[],'原生 Hard':[]}
+ group={'原龙方配对':[],'专项龙方配对':[],'专项后续加练':[],'原生人机':[]}
  rounds=[]; previous=None
  for r,s in stages:
   folder=D/'results'/f'{r:02}'
   cache=folder/(s+'-archive.gz')
   stem=PUB/f'{r:02}'/s
-  if cache.exists() and stem.with_suffix('.zip').exists() and '--rebuild' not in sys.argv:
+  if cache.exists() and stem.with_suffix('.zip').exists() and stem.with_suffix('.md').exists() and '--rebuild' not in sys.argv:
    gs=gz(cache)
   else:
    gs=review(r,s)
@@ -162,12 +162,12 @@ def main():
    group['专项后续加练']+=gs[40:]
    rounds.append([r,rating(gs),obj(folder/'agents.json'),None])
   else:
-   group['原生 Hard']+=gs
+   group['原生人机']+=gs
    assert len(rounds)==r
    rounds[-1][3]=obj(folder/'summary.json')
-   assert rating(gs)['w']==rounds[-1][3]['hard']['wins']
+   assert rating(gs)['w']==rounds[-1][3]['bot']['wins']
  n=100*len(stages)
- lines=['# BP21 三蛇守护教对侮蔑龙 · 连续自伤训练','',f'已完成 {n:,} / 4,000 场，{len(stages)*10} 份十局复盘。每轮先双席 100 场，再由守护教对原生 Hard 100 场。每段先后攻各 50 场。','',
+ lines=['# BP21 三蛇守护教对侮蔑龙 · 连续自伤训练','',f'已完成 {n:,} / 20,000 场，{len(stages)*10} 份十局复盘。每轮先双席 100 场，再由守护教对原生人机 100 场。每段先后攻各 50 场。','',
  '[守护教](training/ward.json) · [侮蔑龙 wEE8K4](training/dragon.json) · [训练参数](training/manifest.json) · [各版策略](training/frozen)','',
  '## 龙方专项','',explain(),'',*table()]
  for name,xs in group.items():
@@ -185,20 +185,23 @@ def main():
   assert sum(vals)-s['crest']==s['ml']+s['bh']
   lines+=['| '+name+' | '+' | '.join(map(str,vals))+' |']
  lines+=['','## 逐轮战绩与原生回放','',
- '下表双席、Hard 都是守护教胜场，括号内为先攻胜场和后攻胜场。点进胜场可看复盘和下载回放。龙方配对列记录龙在各 20 场里的胜场。','',
- '|轮|守护教试验|双席|Hard|龙方配对 旧 → 新|Hard 相对前版新增胜局 / 失去胜局|保留轮次|','|---:|---|---|---|---:|---:|---:|']
+ '下表双席、人机 都是守护教胜场，括号内为先攻胜场和后攻胜场。点进胜场可看复盘和下载回放。龙方配对列记录龙在各 20 场里的胜场。','',
+ '|轮|守护教试验|双席|人机|龙方配对 旧 → 新|人机相对前版新增胜局 / 失去胜局|保留轮次|','|---:|---|---|---|---:|---:|---:|']
  for r,a,stage,h in rounds:
   d=f'{r:02}'
   agents=f"[{a['w']}（{a['a']} / {a['b']}）]({d}/agents.md)"
-  v=h['hard'] if h else None
-  bot=f"[{v['wins']}（{v['first']} / {v['second']}）]({d}/hard.md)" if h else '进行中'
+  v=h['bot'] if h else None
+  bot=f"[{v['wins']}（{v['first']} / {v['second']}）]({d}/bot.md)" if h else '进行中'
   pairs=f"{stage['old']['dragonWins']} → {stage['matched']['dragonWins']}"
   delta=(str(len(h['plus']))+' / '+str(len(h['minus']))) if h and r>1 else '—'
   lines+=[f"|{r}|{stage['a']}|{agents}|{bot}|{pairs}|{delta}|{h['keep'] if h else '—'}|"]
  lines+=['','## 复盘与复现口径','',
- '1. SVE NEXT 66433590，按模拟器日版 Standard 10_26_JPN 禁限表与 BP21 上限检查双方牌表。侮蔑龙含一张 BP15-066。所有对局都经过原生输入重放，核对终局和回合数。','2. 两个子 agent 分别编写守护教和龙席策略，程序自动出牌。仅使用本席可见信息。原规则没选定动作时，由公平 medium-next-macro 补足。记录中 forced、rule、bot 分别表示引擎强制动作、席位策略和原生搜索。','3. 每轮前 20 场使用旧龙席，21–40 场用当轮专项龙席重打相同洗牌和决策种子，守护教策略相同。41–100 场使用新牌序，按每十局的连锁、命中和胜负调整。后两批按此前专项表现筛选，龙胜计 4 分，两种连锁各按出现局数计 1 分，每张减费打出加 0.15，每点打脸伤害加 0.025，按场均比较。训练成绩受牌序和打法选择影响。','4. 每轮守护教采用一种候选。原生 hard-next-macro-in 强度 1 可以读取隐藏信息，全程不使用专项龙方策略。各轮 Hard 用相同 50 个洗牌种子各打两种先后手。以第一轮为起点，候选对上次保留打法总胜场至少多 2，先攻最多少 1、后攻最多少 2 才暂留。重复使用的牌序只适合做配对比较。','5. 每轮策略以 plan.json 内的哈希对应 training/frozen 文件。录像包内 replays 为原生输入，logs 附两席动作来源、策略说明、龙方逐回合触发和自伤来源。heldHand、heldField、heldEX 分别为旧手牌、旧场牌和旧 EX，grave 为墓场重打，graveAbility 为墓地消灭自身，draw、reveal、generated 分别为新抓、新翻出、新生成。脚本为本地工作区快照，依赖相邻 ward-training/runtime.cjs 和 SVE NEXT。']
- if n==4000:
-  assert obj(D/'complete.json')['reviews']==400
+ '1. SVE NEXT 66433590，按模拟器日版 Standard 10_26_JPN 禁限表与 BP21 上限检查双方牌表。侮蔑龙含一张 BP15-066。所有对局都经过原生输入重放，核对终局和回合数。','2. 两个子 agent 分别编写守护教和龙席策略，程序自动出牌。仅使用本席可见信息。原规则没选定动作时，由原生公平搜索补足。记录中 forced、rule、bot 分别表示引擎强制动作、席位策略和原生搜索。','3. 每轮前 20 场使用旧龙席，21–40 场用当轮专项龙席重打相同洗牌和决策种子，守护教策略相同。41–100 场使用新牌序，按每十局的连锁、命中和胜负调整。后两批按此前专项表现筛选，龙胜计 4 分，两种连锁各按出现局数计 1 分，每张减费打出加 0.15，每点打脸伤害加 0.025，按场均比较。训练成绩受牌序和打法选择影响。','4. 每轮守护教采用一种候选。原生人机使用公平视野，全程不使用专项龙方策略。每 20 轮换一组 50 个洗牌种子，各打两种先后手。每组都检验同样的 20 个守护教方案，轮换龙方专项顺序。每组单独从首轮开始筛选，候选对上次保留打法总胜场至少多 2，先攻最多少 1、后攻最多少 2 才暂留。重复使用的牌序只适合做配对比较。','5. 每轮策略以 plan.json 内的哈希对应 training/frozen 文件。录像包内 replays 为原生输入，logs 附两席动作来源、策略说明、龙方逐回合触发和自伤来源。heldHand、heldField、heldEX 分别为旧手牌、旧场牌和旧 EX，grave 为墓场重打，graveAbility 为墓地消灭自身，draw、reveal、generated 分别为新抓、新翻出、新生成。脚本为本地工作区快照，依赖相邻 ward-training/runtime.cjs 和 SVE NEXT。']
+ if n==20000 and (D/'complete.json').exists():
+  assert obj(D/'complete.json')['reviews']==2000
+ if (D/'prior.zip').exists():
+  if not (PUB/'prior.zip').exists():shutil.copyfile(D/'prior.zip',PUB/'prior.zip')
+  lines+=['','[切换前另存的 252 场人机与原配置](prior.zip)不计入这 100 轮。前 3 轮双席沿用已完成的 300 场原生录像，策略与牌表不变。']
  if (D/'coach.md').exists():
   lines[3:3]=['[专项实战复盘](coach.md)','']
   shutil.copyfile(D/'coach.md',PUB/'coach.md')
@@ -209,7 +212,7 @@ def main():
    for rel in re.findall(r'\]\(([^)]+)\)',f.read_text('utf8')):
     if '://' not in rel: assert (f.parent/rel).exists(),(f,rel)
   for f in PUB.rglob('*.zip'):
-   with zipfile.ZipFile(f)as z:assert z.testzip()is None and len(z.namelist())==203
+   with zipfile.ZipFile(f)as z:assert z.testzip()is None and (len(z.namelist())==203 or f.name=="prior.zip")
  print('Archive ready',n,len(stages)*10,flush=True)
 if __name__=='__main__':main()
 

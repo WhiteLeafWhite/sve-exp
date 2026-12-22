@@ -22,7 +22,7 @@ if(isMainThread){
  parentPort.on('message',async job=>{
   try{
     const policy=side=>import(pathToFileURL(join(root,'frozen',job[side]+'.mjs')).href);
-    const A=await policy('policyA'), B=job.phase==='hard'?null:await policy('policyB');
+    const A=await policy('policyA'), B=job.phase==='bot'?null:await policy('policyB');
     const t=Date.now();
     const result=play(job,A,B,measure);
     const dir=join(root,'results',String(job.round).padStart(2,'0'),job.phase);

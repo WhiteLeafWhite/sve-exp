@@ -6,7 +6,7 @@ import {gunzipSync,gzipSync} from 'node:zlib';
 import {join} from 'node:path';
 for(const key of process.argv.slice(2)){
  const [round,phase]=key.split('/');
- assert(/^\d\d$/.test(round)&&['agents','hard'].includes(phase));
+ assert(/^\d{2,3}$/.test(round)&&['agents','bot'].includes(phase));
  const dir=join(root,'results',round);
  const out=join(dir,phase+'-sources.json.gz');
  if(fs.existsSync(out))continue;

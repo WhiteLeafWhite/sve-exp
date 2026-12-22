@@ -25,11 +25,11 @@ const decks=['ward','dragon'].map(name=>{
   return deck;
 });
 export function play(job,A,B,measure){
- const {round,phase,game,seed,first,sa,sb}=job, hard=phase==='hard';
- const options={seed,decks,deckNames,controllers:['medium',hard?'hard':'medium'],deckRestrictions:true,format:'standard',restrictionList:'10_26_JPN',showEveryMainPhase:true,askEveryQuickWindow:true,manualActions:false,turnOrder:first?'player2':'player1'};
+ const {round,phase,game,seed,first,sa,sb}=job, native=phase==='bot';
+ const options={seed,decks,deckNames,controllers:['medium','medium'],deckRestrictions:true,format:'standard',restrictionList:'10_26_JPN',showEveryMainPhase:true,askEveryQuickWindow:true,manualActions:false,turnOrder:first?'player2':'player1'};
  const botSeeds=[seed+':A',seed+':B'];
- const bots=botSeeds.map((s,i)=>rt.createPresetBot(engine,i===1&&hard?'hard-next-macro-in':'medium-next-macro',s,1));
- assert.equal(bots[0].cheat,false);assert.equal(bots[1].cheat,hard);
+ const bots=botSeeds.map((s,i)=>rt.createPresetBot(engine,'medium-next-macro',s,1));
+ assert.equal(bots[0].cheat,false);assert.equal(bots[1].cheat,false);
  const g=engine.newGame({seed,players:decks,config:rt.configOf(options)});
  const inputs=[],replay={format:'sve-replay',version:1,options,training:{...job,botSeeds},inputs};
  const trace=[],counts=[{forced:0,rule:0,bot:0},{forced:0,rule:0,bot:0}];
@@ -38,7 +38,7 @@ export function play(job,A,B,measure){
    const d=g.decision,by=d.player,f=rt.forcedAnswer(d);
    let ans=f,why='',mode='forced';
    if(!f){
-     if(!(by===1&&hard)){
+     if(!(by===1&&native)){
        const view=g.view(by);
        const choices=rt.enumerateAnswers(view.decision,350).answers;
        if(choices.length){
@@ -60,7 +60,7 @@ export function play(job,A,B,measure){
  }
  assert(g.result);
  for(const b of bots)assert.equal(b.stats?.simulationFailures??0,0);
- if(hard)assert(counts[1].bot>0&&!counts[1].rule);
+ if(native)assert(counts[1].bot>0&&!counts[1].rule);
  const v=g.view(0);
  replay.info={turn:v.turn,result:g.result};
  const metrics=measure(engine,rt,replay);
