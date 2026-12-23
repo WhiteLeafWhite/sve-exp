@@ -1,4 +1,4 @@
-import json, gzip, sys, collections, statistics, subprocess, csv, io
+import json, gzip, sys, collections, statistics, subprocess, csv, io, shutil
 from pathlib import Path
 from archive import rating, table, row, explain
 P=Path(__file__).resolve().parent
@@ -136,6 +136,22 @@ if limit>=70:
   output=P/'reports'/'saved.csv'
   output.with_suffix('.tmp').write_bytes(stream.getvalue().encode('utf-8-sig'))
   output.with_suffix('.tmp').replace(output)
+if limit>=80 and '--write' in sys.argv:
+ end=limit//20*20
+ analysis=P/'devWard'
+ script=analysis/'ward_pairs.py'
+ report=f'ward-pairs-{end:03}'
+ if limit==end or not (analysis/(report+'.md')).exists():
+  subprocess.run([sys.executable,'-X','utf8','-B',str(script),str(end)],check=True)
+ public=P/'reports'/'training'/'devWard'
+ public.mkdir(exist_ok=True,parents=True)
+ for name in ['pairs.py','lib.mjs','evidence.mjs','ward_pairs.py']+[report+t for t in ('.md','.csv','-all.csv','.json')]:
+  shutil.copyfile(analysis/name,public/name)
+ focus=rd(analysis/(report+'.json'))['stats']['主样本']
+ pos=lines.index('### 实战定位')
+ lines[pos:pos]=['### 大五妹已进化，还能靠堆守护挡过去吗','',
+  f"截至第 {end} 轮，人机录像中有 {focus['n']} 组在分歧前输入完全相同，一边解掉刚打过伤害的进化大五妹，另一边让她留场、增加守护且至少有两体守护。解掉她的路线，下一龙回合败北 {focus['clearDiedNext']} 局。留她在场的路线，下一龙回合败北 {focus['leaveDiedNext']} 局。两条路线最终分别赢 {focus['clearWins']} 和 {focus['leaveWins']} 局。",'',
+  f"先检查能不能当回合收掉对手。没有斩杀时，若放着大五妹让她继续借自伤打脸，优先考虑把她处理掉。配对之后两条路线的其他动作也可能变化。[分组数据与选局方法](training/devWard/{report}.md) · [逐组回放定位](training/devWard/{report}.csv)",'']
 if '--write' in sys.argv:
  (P/'coach.md').write_text('\n'.join(lines)+'\n','utf8')
  (P/'reports'/'coach.md').write_text('\n'.join(lines)+'\n','utf8')
