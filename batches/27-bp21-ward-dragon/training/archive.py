@@ -127,7 +127,7 @@ def review(round,phase):
 def main():
  PUB.mkdir(parents=True,exist_ok=True)
  (PUB/'training').mkdir(exist_ok=True)
- files=['manifest.json','ward.json','dragon.json','match.mjs','metrics.mjs','reserve.mjs','attribute.mjs','cycle.mjs','worker.mjs','archive.py','coach.py']
+ files=['manifest.json','ward.json','dragon.json','match.mjs','metrics.mjs','reserve.mjs','attribute.mjs','cycle.mjs','worker.mjs','archive.py','coach.py','saved.mjs']
  for file in files:shutil.copyfile(D/file,PUB/'training'/file)
  for f,h in obj(D/'manifest.json')['hashes'].items():
   assert sha(D/f)==h

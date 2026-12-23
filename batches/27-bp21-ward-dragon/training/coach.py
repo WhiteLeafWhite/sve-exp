@@ -1,4 +1,4 @@
-import json, gzip, sys, collections, statistics
+import json, gzip, sys, collections, statistics, subprocess, csv, io
 from pathlib import Path
 from archive import rating, table, row, explain
 P=Path(__file__).resolve().parent
@@ -102,6 +102,40 @@ for desc,gs,method in [('同回合连续触发两种五妹',[g for g in new+trai
  lines.extend([f"**{desc}**　[第 {rnd} 轮第 {gid} 局](./{rnd}/agents.zip) 的 replays/g{gid}.json，前 {turn['prefix']} 个输入。龙方第 {turn['dragonTurn']} 回合。中五妹共看 {m['looks']} 次，减费打出 {m['discountPlays']} 张。大五妹共命中 {h['hits']} 次，打脸 {h['faceDamage']} 点，解场 {h['boardDamage']} 点。单卡最高分别为 {m['maxSameCardLooks']} 和 {h['maxSameCardHits']}。",'',effects+'。',''])
 print(*(v for v in lines if v.startswith('| 全部')or v.startswith('| 策略')or v.startswith('| b066')or v.startswith('**同回合')),sep='\n')
 print('top Ward',sorted(by.items(),key=lambda z:-z[1][0])[:3])
+if limit>=70:
+ subprocess.run(['node',str(P/'saved.mjs'),'1',str(limit)],check=True)
+ observed=[]
+ stream=io.StringIO(newline='')
+ writer=csv.writer(stream)
+ writer.writerow(['轮','局','龙方策略','国度场上编号','主动保留的输入序号','发动输入','墓场编号','五妹生效对应自伤输入','龙方回合','生效类别','同张五妹当回合生效总次'])
+ for r in range(1,limit+1):
+  rows=gz(P/'saved'/f'{r:02}.json.gz')
+  assert [x['game']for x in rows]==list(range(21,101))
+  for x in rows:
+   x['round']=r
+   observed.append(x)
+   for c in x['cards']:
+    assert len(c['used'])<=1
+    d=(c['used']or[{}])[0]
+    writer.writerow([r,x['game'],x['style'],c['id'],' / '.join(map(str,c['ended'])),c['activated'],c['grave'],d.get('n'),d.get('turn'),{None:'','look':'中看牌','board':'大解场','face':'大打脸'}[d.get('effect')],d.get('count')])
+ block=['### 主动留国度后，哪一张真的触发了五妹','',
+   '只追踪龙方明确决定保留《侮蔑之国》并结束主要阶段、当时有合法发动选项的局。记录当时场上可发动的每一张，同一张跨数回合只计一次。沿场上编号追踪到墓场编号，核对它确实造成自伤以及后续看牌或伤害结算。纹章、其他手牌或新抽到的同名牌不混入。','',
+   '| 样本 | 总局 | 有主动留牌的局 | 同一张实际触发五妹的局 | 留下张数 | 后续发动 | 中看牌 | 大解场 | 大打脸 | 其中用于同张五妹当回合连续生效 |',
+   '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+ for name,gs in [('新版配对',[x for x in observed if x['game']<=40]),('后续加练',[x for x in observed if x['game']>40]),('第 81 轮起的新版配对',[x for x in observed if x['round']>=81 and x['game']<=40])]:
+  if not gs:continue
+  cards=[c for x in gs for c in x['cards']]
+  effects=[d for c in cards for d in c['used']]
+  values=[len(gs),sum(bool(x['cards'])for x in gs),sum(any(c['used']for c in x['cards'])for x in gs),len(cards),sum(c['activated']is not None for c in cards),*[sum(d['effect']==e for d in effects)for e in ['look','board','face']],sum(d['count']>=2 for d in effects)]
+  block.append('| '+name+' | '+' | '.join(map(str,values))+' |')
+ block+=['','后三种效果按张数计，最后一列是其中一部分，包含发动连锁的第一发。某局留两张只用一张触发，仍只记一局。后 20 轮数据是新版配对的子集。这个统计能确认被保留的牌后来确实用上，不能单独说明提前交掉会输。','',
+  '[逐张核对表](saved.csv) · [第 37 轮第 27 局录像](examples/37-agents-027.json) · [逐步解析](practice.md)','']
+ pos=lines.index('### 守护教的同牌序比较')
+ lines[pos:pos]=block
+ if '--write' in sys.argv:
+  output=P/'reports'/'saved.csv'
+  output.with_suffix('.tmp').write_bytes(stream.getvalue().encode('utf-8-sig'))
+  output.with_suffix('.tmp').replace(output)
 if '--write' in sys.argv:
  (P/'coach.md').write_text('\n'.join(lines)+'\n','utf8')
  (P/'reports'/'coach.md').write_text('\n'.join(lines)+'\n','utf8')
