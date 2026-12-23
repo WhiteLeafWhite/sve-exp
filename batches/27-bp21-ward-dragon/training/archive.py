@@ -127,7 +127,7 @@ def review(round,phase):
 def main():
  PUB.mkdir(parents=True,exist_ok=True)
  (PUB/'training').mkdir(exist_ok=True)
- files=['manifest.json','ward.json','dragon.json','match.mjs','metrics.mjs','reserve.mjs','attribute.mjs','cycle.mjs','worker.mjs','archive.py']
+ files=['manifest.json','ward.json','dragon.json','match.mjs','metrics.mjs','reserve.mjs','attribute.mjs','cycle.mjs','worker.mjs','archive.py','coach.py']
  for file in files:shutil.copyfile(D/file,PUB/'training'/file)
  for f,h in obj(D/'manifest.json')['hashes'].items():
   assert sha(D/f)==h
@@ -205,6 +205,14 @@ def main():
  if (D/'coach.md').exists():
   lines[3:3]=['[专项实战复盘](coach.md)','']
   shutil.copyfile(D/'coach.md',PUB/'coach.md')
+ if (D/'practice.md').exists():
+  lines[3:3]=['[六个复练题与单局录像](practice.md)','']
+  shutil.copyfile(D/'practice.md',PUB/'practice.md')
+  save('examples/31-agents-021.json',compact(gz(D/'results/31/agents/021.json.gz')['replay']))
+  shutil.copyfile(D/'devWard/31-agents-021-change.json',PUB/'examples/31-agents-021-change.json')
+  for r,phase,i in [(37,'agents',7),(37,'agents',27),(1,'agents',50),(45,'agents',19),(45,'agents',39),(24,'agents',10),(24,'agents',30),(41,'bot',65),(60,'bot',65),(21,'bot',64),(40,'bot',64)]:
+   rep=gz(D/'results'/f'{r:02}'/phase/f'{i:03}.json.gz')['replay']
+   save(f'examples/{r:02}-{phase}-{i:03}.json',compact(rep))
  save('README.md','\n'.join(lines))
  if '--verify' in sys.argv:
   import re
