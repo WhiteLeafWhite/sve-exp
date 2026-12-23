@@ -213,6 +213,10 @@ def main():
   for r,phase,i in [(37,'agents',7),(37,'agents',27),(1,'agents',50),(45,'agents',19),(45,'agents',39),(24,'agents',10),(24,'agents',30),(41,'bot',65),(60,'bot',65),(21,'bot',64),(40,'bot',64)]:
    rep=gz(D/'results'/f'{r:02}'/phase/f'{i:03}.json.gz')['replay']
    save(f'examples/{r:02}-{phase}-{i:03}.json',compact(rep))
+ if n==20000 and (PUB/'summary.md').is_file():
+  lines[3:3]=['','[100 轮总复盘与实战判断](summary.md)','']
+  shutil.copyfile(D/'verify_archive.py',PUB/'training'/'verify_archive.py')
+  save('examples/74-agents-039.json',compact(gz(D/'results/74/agents/039.json.gz')['replay']))
  save('README.md','\n'.join(lines))
  if '--verify' in sys.argv:
   import re
